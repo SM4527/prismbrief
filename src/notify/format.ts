@@ -32,5 +32,12 @@ export function weeklyPush(facts: BriefFacts, detail: PushDetail): PushMessage {
   };
 }
 
+/** A watchdog push: failures are high priority, recoveries normal. The text never contains portfolio data. */
+export const watchdogPush = (text: string, kind: "failing" | "recovered"): PushMessage => ({
+  title: kind === "failing" ? "PrismBrief watchdog" : "PrismBrief recovered",
+  message: text,
+  priority: kind === "failing" ? 1 : 0,
+});
+
 /** A fixed test message. */
 export const testPush = (): PushMessage => ({ title: "PrismBrief test", message: "Test notification from PrismBrief.", priority: 0 });

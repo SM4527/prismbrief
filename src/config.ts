@@ -37,8 +37,9 @@ const ConfigSchema = z.strictObject({
     .strictObject({
       priceStaleBusinessDays: z.number().int().default(2),
       pollStaleHours: z.number().int().default(6),
+      slowRepushDays: z.number().int().default(7),
     })
-    .default({ priceStaleBusinessDays: 2, pollStaleHours: 6 }),
+    .default({ priceStaleBusinessDays: 2, pollStaleHours: 6, slowRepushDays: 7 }),
   pushover: z
     .strictObject({
       enabled: z.boolean().default(false),

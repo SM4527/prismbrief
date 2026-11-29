@@ -1,0 +1,207 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { parseConfig } from "../src/config.ts";
+import { DataQualityResult, PrismStatus, SignalPrismStatus } from "../src/mcp/schemas.ts";
+import { REPO_ROOT } from "../src/paths.ts";
+import { emptyRuns, type Runs } from "../src/state/runs.ts";
+import { type CheckResult, evaluate, type Observation } from "../src/watchdog/checks.ts";
+import { decide } from "../src/watchdog/dedup.ts";
+
+const fixture = (name: string) => JSON.parse(readFileSync(path.join(REPO_ROOT, "tests", "fixtures", "mcp", `${name}.json`), "utf8"));
+const config = parseConfig({
+  mode: "sample",
+  prismMcp: { command: "node", configPath: "./tests/fixtures/prism-mcp.sample.json" },
+  briefDir: "./out/sample",
+  stateDir: "./.state-sample",
+});
+
+/** Sunday 2026-11-29, 13:00 ET: the fixtures' own time. */
+const SUNDAY = new Date("2026-11-29T18:00:00Z");
+
+function observed(overrides: Partial<Observation> = {}, quality: object = {}, signal: object = {}): Observation {
+  return {
+    mcpUp: true,
+    status: PrismStatus.parse(fixture("prism_status")),
+    signal: SignalPrismStatus.parse({ ...fixture("signalprism_status"), ...signal }),
+    quality: DataQualityResult.parse({ ...fixture("folioprism_data_quality"), ...quality }),
+    ...overrides,
+  };
+}
+
+const run = (obs: Observation, now: Date, runs: Runs = emptyRuns()) => evaluate(obs, runs, config, now);
+const find = (results: CheckResult[], id: string) => results.find((r) => r.id === id);
+const FRESH_FUNDS = { oldestFundHoldings: { ticker: "VTI", asOf: "2026-11-01" } };
+
+describe("evaluate", () => {
+  it("passes when everything is fresh (weekend: polling not judged)", () => {
+    const results = run(observed({}, FRESH_FUNDS), SUNDAY);
+    expect(results.filter((r) => !r.ok)).toEqual([]);
+    expect(find(results, "signalprism-polling")).toBeUndefined();
+  });
+
+  it("reports only prism-mcp when it is down", () => {
+    const results = run({ mcpUp: false, status: null, signal: null, quality: null }, SUNDAY);
+    expect(results).toEqual([{ id: "prism-mcp", ok: false, text: "prism-mcp is not starting or answering", slow: false }]);
+  });
+
+  it("fails an app that is not reachable and skips a disabled one", () => {
+    const status = PrismStatus.parse(fixture("prism_status"));
+    status.apps[0]!.reachable = false;
+    status.apps[1]!.enabled = false;
+    const results = run(observed({ status }, FRESH_FUNDS), SUNDAY);
+    expect(find(results, "folioprism-reachable")).toMatchObject({ ok: false, text: "FolioPrism isn't answering" });
+    expect(find(results, "signalprism-reachable")).toBeUndefined();
+  });
+
+  it("fails when the detail level is not percent", () => {
+    const status = PrismStatus.parse({ ...fixture("prism_status"), detail: "full" });
+    expect(find(run(observed({ status, quality: null }), SUNDAY), "detail-level")?.ok).toBe(false);
+  });
+
+  it("skips the FolioPrism checks when no data quality was collected", () => {
+    const ids = run(observed({ quality: null }), SUNDAY).map((r) => r.id);
+    expect(ids).not.toContain("prices-stale");
+    expect(ids).not.toContain("fund-holdings-age");
+  });
+});
+
+describe("prices stale", () => {
+  const prices = (now: string, asOf = "2026-11-28T01:02:40.000Z") =>
+    find(run(observed({}, { ...FRESH_FUNDS, pricesAsOf: asOf }), new Date(now)), "prices-stale");
+
+  it("allows 2 business days and fails the third", () => {
+    expect(prices("2026-12-01T15:00:00Z")?.ok).toBe(true);
+    expect(prices("2026-12-02T15:00:00Z")).toMatchObject({ ok: false, text: "FolioPrism prices are 3 business days old" });
+  });
+
+  it("does not count weekends or holidays", () => {
+    expect(prices("2026-11-30T15:00:00Z")?.ok).toBe(true);
+    expect(prices("2026-11-27T15:00:00Z", "2026-11-26T01:00:00.000Z")?.ok).toBe(true);
+  });
+
+  it("uses the New York date of the price time", () => {
+    expect(prices("2026-12-01T15:00:00Z", "2026-11-28T04:59:00.000Z")?.ok).toBe(true);
+  });
+
+  it("fails without a price time", () => {
+    expect(prices("2026-12-01T15:00:00Z", null as unknown as string)?.ok).toBe(false);
+  });
+});
+
+describe("SignalPrism polling", () => {
+  const TUESDAY_10_ET = new Date("2026-12-01T15:00:00Z");
+  const polled = (hoursAgo: number, now = TUESDAY_10_ET) =>
+    find(run(observed({}, FRESH_FUNDS, { lastSuccessfulPollAt: new Date(now.getTime() - hoursAgo * 3_600_000).toISOString() }), now), "signalprism-polling");
+
+  it("allows 6 hours and fails past it", () => {
+    expect(polled(6)?.ok).toBe(true);
+    expect(polled(6.1)).toMatchObject({ ok: false, text: "SignalPrism has not polled successfully in over 6 hours" });
+  });
+
+  it("fails when there has never been a successful poll", () => {
+    const obs = observed({}, FRESH_FUNDS, { lastSuccessfulPollAt: null });
+    expect(find(run(obs, TUESDAY_10_ET), "signalprism-polling")?.text).toBe("SignalPrism has no successful poll");
+  });
+
+  it("is judged only on an ET weekday from 07:00 to 22:30", () => {
+    expect(polled(1, new Date("2026-12-01T11:59:00Z"))).toBeUndefined();
+    expect(polled(1, new Date("2026-12-01T12:00:00Z"))?.ok).toBe(true);
+    expect(polled(1, new Date("2026-12-02T03:30:00Z"))?.ok).toBe(true);
+    expect(polled(1, new Date("2026-12-02T03:31:00Z"))).toBeUndefined();
+    expect(polled(1, new Date("2026-12-05T15:00:00Z"))).toBeUndefined();
+  });
+});
+
+describe("parse errors", () => {
+  const parse = (total: number | null, baseline: number | null) =>
+    find(run(observed({}, FRESH_FUNDS, { parseErrorsTotal: total }), SUNDAY, { ...emptyRuns(), lastParseErrorCount: baseline }), "parse-errors");
+
+  it("fails only when the count rises above the last daily run", () => {
+    expect(parse(3, 2)).toMatchObject({ ok: false, text: "SignalPrism parse errors rose from 2 to 3" });
+    expect(parse(2, 2)?.ok).toBe(true);
+  });
+
+  it("treats a lower count (database reset) as fine, and a first run as a baseline", () => {
+    expect(parse(0, 5)?.ok).toBe(true);
+    expect(parse(7, null)?.ok).toBe(true);
+  });
+
+  it("is not judged without a count", () => {
+    expect(parse(null, 2)).toBeUndefined();
+  });
+});
+
+describe("weekly brief missing", () => {
+  const weekly = (date: string | null) =>
+    find(run(observed({}, FRESH_FUNDS), SUNDAY, { ...emptyRuns(), lastWeekly: date ? { at: "x", date } : null }), "weekly-brief-missing");
+
+  it("allows 8 days and fails the ninth", () => {
+    expect(weekly("2026-11-21")?.ok).toBe(true);
+    expect(weekly("2026-11-20")).toMatchObject({ ok: false, text: "Last weekly brief is 9 days old" });
+  });
+
+  it("is not judged before the first brief", () => {
+    expect(weekly(null)).toBeUndefined();
+  });
+});
+
+describe("fund holdings age", () => {
+  const funds = (asOf: string, stale: object[] = []) =>
+    find(run(observed({}, { oldestFundHoldings: { ticker: "VTI", asOf }, staleFundHoldings: stale }), SUNDAY), "fund-holdings-age");
+
+  it("fails past weekly.fundHoldingsMaxDays, as a slow check", () => {
+    expect(funds("2026-08-01")?.ok).toBe(true);
+    expect(funds("2026-07-31")).toMatchObject({ ok: false, slow: true, text: expect.stringContaining("121 days old") });
+  });
+
+  it("stays quiet when FolioPrism already lists the fund as stale", () => {
+    expect(funds("2026-01-01", [{ ticker: "VTI", asOf: "2026-01-01" }])?.ok).toBe(true);
+  });
+});
+
+describe("decide", () => {
+  const fail = (id: string, slow = false): CheckResult => ({ id, ok: false, text: `${id} failing`, slow });
+  const ok = (id: string): CheckResult => ({ id, ok: true, text: `${id} fine`, slow: false });
+  const T0 = new Date("2026-12-01T12:00:00Z");
+  const later = (hours: number) => new Date(T0.getTime() + hours * 3_600_000);
+
+  it("pushes a new failure once and not again within 24 hours", () => {
+    const first = decide([fail("a")], {}, T0, 7);
+    expect(first.pushes.map((p) => [p.result.id, p.kind])).toEqual([["a", "failing"]]);
+    expect(decide([fail("a")], first.failures, later(23.9), 7).pushes).toEqual([]);
+  });
+
+  it("pushes again after 24 hours and keeps the original start", () => {
+    const first = decide([fail("a")], {}, T0, 7);
+    const again = decide([fail("a")], first.failures, later(24), 7);
+    expect(again.pushes).toHaveLength(1);
+    expect(again.failures.a).toEqual({ since: T0.toISOString(), lastPushedAt: later(24).toISOString() });
+  });
+
+  it("pushes one recovery and then forgets the failure", () => {
+    const first = decide([fail("a")], {}, T0, 7);
+    const recovered = decide([ok("a")], first.failures, later(2), 7);
+    expect(recovered.pushes.map((p) => p.kind)).toEqual(["recovered"]);
+    expect(recovered.failures).toEqual({});
+    expect(decide([ok("a")], recovered.failures, later(3), 7).pushes).toEqual([]);
+  });
+
+  it("does not push for a check that is fine and was never failing", () => {
+    expect(decide([ok("a")], {}, T0, 7).pushes).toEqual([]);
+  });
+
+  it("re-pushes a slow check only after slowRepushDays", () => {
+    const first = decide([fail("fund-holdings-age", true)], {}, T0, 7);
+    expect(first.pushes).toHaveLength(1);
+    expect(decide([fail("fund-holdings-age", true)], first.failures, later(24 * 7 - 1), 7).pushes).toEqual([]);
+    expect(decide([fail("fund-holdings-age", true)], first.failures, later(24 * 7), 7).pushes).toHaveLength(1);
+  });
+
+  it("keeps the state of a check that was not evaluated", () => {
+    const first = decide([fail("a")], {}, T0, 7);
+    const skipped = decide([], first.failures, later(100), 7);
+    expect(skipped.pushes).toEqual([]);
+    expect(skipped.failures).toEqual(first.failures);
+  });
+});

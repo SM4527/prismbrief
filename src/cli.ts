@@ -3,6 +3,7 @@ import { parseArgs } from "node:util";
 import { ConfigError, loadConfig } from "./config.ts";
 import { testPush } from "./notify/format.ts";
 import { deliver } from "./notify/pushover.ts";
+import { runDaily } from "./daily.ts";
 import { runStatus } from "./status.ts";
 import { runWeekly } from "./weekly.ts";
 
@@ -26,6 +27,7 @@ async function main(): Promise<number> {
     if (sent) console.log("Test push sent.");
     return 0;
   }
+  if (command === "run" && kind === "daily") return runDaily(config, { dryRun: values["dry-run"] ?? false });
   if (command === "run" && kind === "weekly") {
     return runWeekly(config, { dryRun: values["dry-run"] ?? false, json: values.json ?? false });
   }
