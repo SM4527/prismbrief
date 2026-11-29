@@ -253,7 +253,8 @@ describe("decide", () => {
 
     it("pushes once the weekly failure is gone but the check still fails", () => {
       const first = decide([due()], weeklyOpen, later(24), 7);
-      const { "weekly-run": _gone, ...withoutWeekly } = first.failures;
+      const withoutWeekly = { ...first.failures };
+      delete withoutWeekly["weekly-run"];
       const result = decide([due()], withoutWeekly, later(48), 7);
       expect(result.pushes.map((p) => p.kind)).toEqual(["failing"]);
       expect(result.failures["weekly-brief-missing"]).toEqual({ since: later(24).toISOString(), lastPushedAt: later(48).toISOString() });
