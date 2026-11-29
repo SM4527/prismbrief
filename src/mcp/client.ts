@@ -55,7 +55,7 @@ export const REQUIRED_TOOLS = [
 export async function requireTools(client: Client, names: string[]): Promise<void> {
   const offered = new Set((await client.listTools()).tools.map((tool) => tool.name));
   const missing = names.filter((name) => !offered.has(name));
-  if (missing.length > 0) throw new Error(`prism-mcp is missing required tools: ${missing.join(", ")}`);
+  if (missing.length > 0) throw new Error(`missing tool: ${missing.join(", ")}`);
 }
 
 export const prismStatus = (client: Client) => call(client, "prism_status", {}, PrismStatus);

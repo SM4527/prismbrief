@@ -61,6 +61,6 @@ describe("tool wrappers against the fake prism-mcp", () => {
 
   it("stops when signalprism_status is missing", async () => {
     const c = await fake("--scenario", "no-signalprism-status");
-    await expect(mcp.requireTools(c, ["signalprism_status"])).rejects.toThrow("missing required tools: signalprism_status");
+    await expect(mcp.requireTools(c, ["signalprism_status"])).rejects.toThrow("missing tool: signalprism_status");
   });
 });

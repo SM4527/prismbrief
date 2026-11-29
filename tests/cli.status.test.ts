@@ -36,19 +36,19 @@ describe("prismbrief status", () => {
   it("exits 2 when the detail level is not percent", () => {
     const result = status(["--detail", "full"]);
     expect(result.status).toBe(2);
-    expect(result.stderr).toContain("must be percent");
+    expect(result.stderr).toContain("prism-mcp detail is full; percent required");
   });
 
   it("exits 2 when the reported stack does not match the mode", () => {
     const result = status(["--stack", "personal"]);
     expect(result.status).toBe(2);
-    expect(result.stderr).toContain("mode is sample");
+    expect(result.stderr).toContain("folioprism reports stack personal; config mode is sample");
   });
 
   it("exits 2 when prism-mcp lacks signalprism_status", () => {
     const result = status(["--scenario", "no-signalprism-status"]);
     expect(result.status).toBe(2);
-    expect(result.stderr).toContain("signalprism_status");
+    expect(result.stderr).toContain("missing tool: signalprism_status");
   });
 
   it("exits 2 on a config that a guard refuses", () => {

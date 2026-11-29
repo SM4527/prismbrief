@@ -49,6 +49,7 @@ const Signal = z.object({
   txn_date: z.string(),
   filed_at: z.string(),
   score: z.number().int(),
+  score_parts: z.array(z.object({ label: z.string(), points: z.number() })),
   badges: z.array(z.string()),
   held_via: heldVia,
   sec_url: z.string(),
@@ -123,12 +124,11 @@ const Breakdown = z.object({
   notClassified: z.number(),
 });
 
-const view = <T extends z.ZodType>(name: string, value: T) =>
-  z.object({ sections: z.object({ [name]: z.object({ portfolio: value, benchmark: value.nullable() }) }) });
+const sides = <T extends z.ZodType>(value: T) => z.object({ portfolio: value, benchmark: value.nullable() });
 
-export const AllocationViewResult = view("allocation", Allocation);
-export const SectorsViewResult = view("sectors", Breakdown);
-export const RegionsViewResult = view("regions", Breakdown);
+export const AllocationViewResult = z.object({ sections: z.object({ allocation: sides(Allocation) }) });
+export const SectorsViewResult = z.object({ sections: z.object({ sectors: sides(Breakdown) }) });
+export const RegionsViewResult = z.object({ sections: z.object({ regions: sides(Breakdown) }) });
 
 const FundDate =z.object({ ticker: z.string(), asOf: z.string() });
 
@@ -146,3 +146,4 @@ export const DataQualityResult = z.object({
 
 export type PrismStatus = z.infer<typeof PrismStatus>;
 export type SignalPrismStatus = z.infer<typeof SignalPrismStatus>;
+export type StockExposure = z.infer<typeof StockExposureResult>;
