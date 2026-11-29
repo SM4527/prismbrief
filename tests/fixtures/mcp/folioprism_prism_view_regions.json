@@ -1,0 +1,46 @@
+{
+  "sections": {
+    "regions": {
+      "portfolio": {
+        "leaves": {
+          "northAmerica": 98.1,
+          "latinAmerica": 0,
+          "unitedKingdom": 0.2,
+          "europeDeveloped": 1.7,
+          "europeEmerging": 0,
+          "africaMiddleEast": 0,
+          "japan": 0,
+          "australasia": 0,
+          "asiaDeveloped": 0,
+          "asiaEmerging": 0
+        },
+        "groups": {
+          "americas": 98.1,
+          "greaterEurope": 1.9,
+          "greaterAsia": 0
+        },
+        "notClassified": 0
+      },
+      "benchmark": {
+        "leaves": {
+          "northAmerica": 97.5,
+          "latinAmerica": 0,
+          "unitedKingdom": 0,
+          "europeDeveloped": 2.4,
+          "europeEmerging": 0,
+          "africaMiddleEast": 0,
+          "japan": 0,
+          "australasia": 0,
+          "asiaDeveloped": 0.1,
+          "asiaEmerging": 0
+        },
+        "groups": {
+          "americas": 97.5,
+          "greaterEurope": 2.4,
+          "greaterAsia": 0.1
+        },
+        "notClassified": 0
+      }
+    }
+  }
+}

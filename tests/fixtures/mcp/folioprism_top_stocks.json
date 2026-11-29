@@ -1,0 +1,1104 @@
+{
+  "rows": [
+    {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "portfolioPct": 11.3047,
+      "funds": [
+        {
+          "ticker": "AAPL",
+          "name": "Direct Holding",
+          "portfolioPct": 6.2287
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 1.9781
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 1.6321
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 1.4658
+        }
+      ]
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft Corporation",
+      "portfolioPct": 8.8398,
+      "funds": [
+        {
+          "ticker": "MSFT",
+          "name": "Direct Holding",
+          "portfolioPct": 5.1372
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 1.4516
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 1.1869
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 1.0641
+        }
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "name": "NVIDIA Corp",
+      "portfolioPct": 4.85,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 1.7666
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 1.6843
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 1.3991
+        }
+      ]
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon.com Inc",
+      "portfolioPct": 2.7977,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 1.1106
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.8861
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.801
+        }
+      ]
+    },
+    {
+      "ticker": "GOOGL",
+      "name": "Alphabet Inc Class A",
+      "portfolioPct": 2.0689,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.8048
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.6374
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.6267
+        }
+      ]
+    },
+    {
+      "ticker": "AVGO",
+      "name": "Broadcom Inc",
+      "portfolioPct": 1.8869,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.6868
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.6478
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.5523
+        }
+      ]
+    },
+    {
+      "ticker": "GOOG",
+      "name": "Alphabet Inc Class C",
+      "portfolioPct": 1.7265,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.6338
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.5934
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.4993
+        }
+      ]
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron Technology Inc",
+      "portfolioPct": 1.6861,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.8457
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.4999
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.3405
+        }
+      ]
+    },
+    {
+      "ticker": "META",
+      "name": "Meta Platforms Inc",
+      "portfolioPct": 1.5758,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.7049
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.475
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.3959
+        }
+      ]
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla Inc",
+      "portfolioPct": 1.5565,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.7752
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.455
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.3263
+        }
+      ]
+    },
+    {
+      "ticker": "AMD",
+      "name": "Advanced Micro Devices Inc",
+      "portfolioPct": 1.5244,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.9188
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.3638
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.2418
+        }
+      ]
+    },
+    {
+      "ticker": "WMT",
+      "name": "Walmart Inc",
+      "portfolioPct": 0.9931,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.6576
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1907
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1448
+        }
+      ]
+    },
+    {
+      "ticker": "COST",
+      "name": "Costco Wholesale Corp",
+      "portfolioPct": 0.8076,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.5163
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1594
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1319
+        }
+      ]
+    },
+    {
+      "ticker": "AMGN",
+      "name": "Amgen Inc",
+      "portfolioPct": 0.7292,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.3263
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2548
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.075
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0731
+        }
+      ]
+    },
+    {
+      "ticker": "CSCO",
+      "name": "Cisco Systems Inc",
+      "portfolioPct": 0.7041,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.4066
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.16
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1375
+        }
+      ]
+    },
+    {
+      "ticker": "SPCX",
+      "name": "Space Exploration Technologies Corp",
+      "portfolioPct": 0.6923,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.6536
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0387
+        }
+      ]
+    },
+    {
+      "ticker": "TXN",
+      "name": "Texas Instruments Inc",
+      "portfolioPct": 0.6796,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2835
+        },
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.2171
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1042
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0748
+        }
+      ]
+    },
+    {
+      "ticker": "LLY",
+      "name": "Eli Lilly & Co",
+      "portfolioPct": 0.6786,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.3904
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.2882
+        }
+      ]
+    },
+    {
+      "ticker": "INTC",
+      "name": "Intel Corp",
+      "portfolioPct": 0.6599,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.305
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.2156
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1393
+        }
+      ]
+    },
+    {
+      "ticker": "BRK.B",
+      "name": "Berkshire Hathaway Inc",
+      "portfolioPct": 0.6369,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.3458
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.2911
+        }
+      ]
+    },
+    {
+      "ticker": "AMAT",
+      "name": "Applied Materials Inc",
+      "portfolioPct": 0.6319,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2968
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.2205
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1146
+        }
+      ]
+    },
+    {
+      "ticker": "PLTR",
+      "name": "Palantir Technologies Inc",
+      "portfolioPct": 0.6152,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.3827
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1348
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0977
+        }
+      ]
+    },
+    {
+      "ticker": "JPM",
+      "name": "JPMorgan Chase & Co",
+      "portfolioPct": 0.6114,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.3109
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.3005
+        }
+      ]
+    },
+    {
+      "ticker": "LRCX",
+      "name": "Lam Research Corp",
+      "portfolioPct": 0.6081,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2812
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.2081
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1188
+        }
+      ]
+    },
+    {
+      "ticker": "PEP",
+      "name": "PepsiCo Inc",
+      "portfolioPct": 0.5899,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.2528
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2056
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0711
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0604
+        }
+      ]
+    },
+    {
+      "ticker": "MRK",
+      "name": "Merck & Co Inc",
+      "portfolioPct": 0.5676,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.3308
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1219
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1149
+        }
+      ]
+    },
+    {
+      "ticker": "UNH",
+      "name": "UnitedHealth Group Inc",
+      "portfolioPct": 0.5215,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.2652
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1449
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1114
+        }
+      ]
+    },
+    {
+      "ticker": "CVX",
+      "name": "Chevron Corp",
+      "portfolioPct": 0.521,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.279
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1216
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1204
+        }
+      ]
+    },
+    {
+      "ticker": "HD",
+      "name": "Home Depot Inc/The",
+      "portfolioPct": 0.5068,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.2689
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.135
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1029
+        }
+      ]
+    },
+    {
+      "ticker": "KO",
+      "name": "Coca-Cola Co/The",
+      "portfolioPct": 0.5046,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.2891
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1081
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1074
+        }
+      ]
+    },
+    {
+      "ticker": "PG",
+      "name": "Procter & Gamble Co/The",
+      "portfolioPct": 0.5034,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.2658
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1311
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1065
+        }
+      ]
+    },
+    {
+      "ticker": "PANW",
+      "name": "Palo Alto Networks Inc",
+      "portfolioPct": 0.4986,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2941
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1069
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0976
+        }
+      ]
+    },
+    {
+      "ticker": "NFLX",
+      "name": "Netflix Inc",
+      "portfolioPct": 0.4874,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2644
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1155
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1075
+        }
+      ]
+    },
+    {
+      "ticker": "QCOM",
+      "name": "QUALCOMM Inc",
+      "portfolioPct": 0.4847,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.1782
+        },
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.1751
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0748
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0566
+        }
+      ]
+    },
+    {
+      "ticker": "ABT",
+      "name": "Abbott Laboratories",
+      "portfolioPct": 0.4464,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.3252
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0607
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0605
+        }
+      ]
+    },
+    {
+      "ticker": "JNJ",
+      "name": "Johnson & Johnson",
+      "portfolioPct": 0.4364,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.2348
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.2016
+        }
+      ]
+    },
+    {
+      "ticker": "XOM",
+      "name": "ExxonMobil Holdings Corp",
+      "portfolioPct": 0.4278,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.2176
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.2102
+        }
+      ]
+    },
+    {
+      "ticker": "KLAC",
+      "name": "KLA Corp",
+      "portfolioPct": 0.4248,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2013
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1513
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0722
+        }
+      ]
+    },
+    {
+      "ticker": "LIN",
+      "name": "Linde PLC",
+      "portfolioPct": 0.4141,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2506
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0922
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0713
+        }
+      ]
+    },
+    {
+      "ticker": "V",
+      "name": "Visa Inc",
+      "portfolioPct": 0.4127,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.2144
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1983
+        }
+      ]
+    },
+    {
+      "ticker": "CRWD",
+      "name": "Crowdstrike Holdings Inc",
+      "portfolioPct": 0.4026,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2576
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0741
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0709
+        }
+      ]
+    },
+    {
+      "ticker": "VZ",
+      "name": "Verizon Communications Inc",
+      "portfolioPct": 0.4022,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.2753
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0658
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0611
+        }
+      ]
+    },
+    {
+      "ticker": "ADP",
+      "name": "Automatic Data Processing Inc",
+      "portfolioPct": 0.3928,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.1935
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.1289
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.036
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0344
+        }
+      ]
+    },
+    {
+      "ticker": "COP",
+      "name": "ConocoPhillips",
+      "portfolioPct": 0.3726,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.2731
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0508
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0487
+        }
+      ]
+    },
+    {
+      "ticker": "GILD",
+      "name": "Gilead Sciences Inc",
+      "portfolioPct": 0.3399,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.2225
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0602
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0572
+        }
+      ]
+    },
+    {
+      "ticker": "ADI",
+      "name": "Analog Devices Inc",
+      "portfolioPct": 0.3265,
+      "funds": [
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.1965
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0743
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0557
+        }
+      ]
+    },
+    {
+      "ticker": "SNDK",
+      "name": "Sandisk Corp",
+      "portfolioPct": 0.323,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1293
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.1206
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0731
+        }
+      ]
+    },
+    {
+      "ticker": "BMY",
+      "name": "Bristol-Myers Squibb Co",
+      "portfolioPct": 0.3189,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.2307
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0452
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.043
+        }
+      ]
+    },
+    {
+      "ticker": "CMCSA",
+      "name": "Comcast Corp",
+      "portfolioPct": 0.3187,
+      "funds": [
+        {
+          "ticker": "SCHD",
+          "name": "Schwab U.S. Dividend Equity ETF",
+          "portfolioPct": 0.1604
+        },
+        {
+          "ticker": "QQQ",
+          "name": "Invesco QQQ Trust",
+          "portfolioPct": 0.0948
+        },
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.0336
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.0299
+        }
+      ]
+    },
+    {
+      "ticker": "ABBV",
+      "name": "AbbVie Inc",
+      "portfolioPct": 0.3134,
+      "funds": [
+        {
+          "ticker": "VTI",
+          "name": "Vanguard Total Stock Market ETF",
+          "portfolioPct": 0.1707
+        },
+        {
+          "ticker": "FXAIX",
+          "name": "Fidelity 500 Index Fund",
+          "portfolioPct": 0.1427
+        }
+      ]
+    }
+  ]
+}

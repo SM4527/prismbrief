@@ -1,0 +1,20 @@
+{
+  "sections": {
+    "allocation": {
+      "portfolio": {
+        "cash": 0.2,
+        "usStock": 87.3,
+        "nonUsStock": 2.2,
+        "bond": 10.3,
+        "other": 0
+      },
+      "benchmark": {
+        "cash": 0,
+        "usStock": 97,
+        "nonUsStock": 3,
+        "bond": 0,
+        "other": 0
+      }
+    }
+  }
+}

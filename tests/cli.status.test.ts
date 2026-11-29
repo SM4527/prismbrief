@@ -45,6 +45,12 @@ describe("prismbrief status", () => {
     expect(result.stderr).toContain("mode is sample");
   });
 
+  it("exits 2 when prism-mcp lacks signalprism_status", () => {
+    const result = status(["--scenario", "no-signalprism-status"]);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("signalprism_status");
+  });
+
   it("exits 2 on a config that a guard refuses", () => {
     const file = path.join(scratch, "bad.json");
     writeFileSync(file, JSON.stringify({ mode: "sample", prismMcp: { command: "node", configPath: "x.json" }, briefDir: "./elsewhere", stateDir: "./.state-sample" }));

@@ -1,0 +1,48 @@
+{
+  "sections": {
+    "sectors": {
+      "portfolio": {
+        "leaves": {
+          "basicMaterials": 1.2,
+          "consumerCyclical": 8.2,
+          "financialServices": 7.2,
+          "realEstate": 1.1,
+          "communicationServices": 8,
+          "energy": 3.4,
+          "industrials": 6.4,
+          "technology": 49.2,
+          "consumerDefensive": 5.7,
+          "healthcare": 8.2,
+          "utilities": 1.4
+        },
+        "groups": {
+          "cyclical": 17.7,
+          "sensitive": 67,
+          "defensive": 15.3
+        },
+        "notClassified": 0
+      },
+      "benchmark": {
+        "leaves": {
+          "basicMaterials": 1.6,
+          "consumerCyclical": 9.2,
+          "financialServices": 12,
+          "realEstate": 1.8,
+          "communicationServices": 8.4,
+          "energy": 3.9,
+          "industrials": 7.6,
+          "technology": 38.2,
+          "consumerDefensive": 4.9,
+          "healthcare": 10.3,
+          "utilities": 2.1
+        },
+        "groups": {
+          "cyclical": 24.6,
+          "sensitive": 58.1,
+          "defensive": 17.3
+        },
+        "notClassified": 0
+      }
+    }
+  }
+}

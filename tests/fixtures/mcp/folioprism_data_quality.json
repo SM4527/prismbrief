@@ -1,0 +1,14 @@
+{
+  "pricesAsOf": "2026-11-28T01:02:40.000Z",
+  "staleTickers": [],
+  "unpricedTickers": [],
+  "oldestFundHoldings": {
+    "ticker": "VTI",
+    "asOf": "2026-06-30"
+  },
+  "staleFundHoldings": [],
+  "benchmarkHoldingsAsOf": "2026-06-30",
+  "lookThroughPct": 89.3237,
+  "fundCoveredPct": 87.9546,
+  "unavailableFunds": []
+}

@@ -1,8 +1,21 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import type * as z from "zod";
 import type { Config } from "../config.ts";
 import { REPO_ROOT } from "../paths.ts";
-import { PrismStatus } from "./schemas.ts";
+import {
+  AllocationViewResult,
+  ClustersResult,
+  DataQualityResult,
+  PrismStatus,
+  RegionsViewResult,
+  SectorsViewResult,
+  SignalPrismStatus,
+  SignalsResult,
+  StockExposureResult,
+  SummaryResult,
+  TopStocksResult,
+} from "./schemas.ts";
 
 /** Start prism-mcp as a child process over stdio and connect to it. */
 export async function connect(config: Config): Promise<Client> {
@@ -13,9 +26,52 @@ export async function connect(config: Config): Promise<Client> {
   return client;
 }
 
-/** Call `prism_status` and validate its `structuredContent`; the text part is never read. */
-export async function prismStatus(client: Client): Promise<PrismStatus> {
-  const result = await client.callTool({ name: "prism_status", arguments: {} });
-  if (result.isError) throw new Error("prism_status returned an error");
-  return PrismStatus.parse(result.structuredContent);
+/** Call a tool and validate its `structuredContent`; the text part is never read. */
+async function call<S extends z.ZodType>(client: Client, name: string, args: Record<string, unknown>, schema: S): Promise<z.infer<S>> {
+  const result = await client.callTool({ name, arguments: args });
+  if (result.isError) throw new Error(`${name} returned an error`);
+  const parsed = schema.safeParse(result.structuredContent);
+  if (!parsed.success) {
+    const path = parsed.error.issues[0]?.path.join(".") || "(root)";
+    throw new Error(`${name} returned data in an unexpected shape at ${path}`);
+  }
+  return parsed.data;
 }
+
+/** Every prism-mcp tool PrismBrief calls. */
+export const REQUIRED_TOOLS = [
+  "prism_status",
+  "signalprism_status",
+  "signalprism_recent",
+  "signalprism_clusters",
+  "folioprism_summary",
+  "folioprism_top_stocks",
+  "folioprism_prism_view",
+  "folioprism_stock_exposure",
+  "folioprism_data_quality",
+];
+
+/** Throw a clear error when prism-mcp does not offer a tool PrismBrief needs. */
+export async function requireTools(client: Client, names: string[]): Promise<void> {
+  const offered = new Set((await client.listTools()).tools.map((tool) => tool.name));
+  const missing = names.filter((name) => !offered.has(name));
+  if (missing.length > 0) throw new Error(`prism-mcp is missing required tools: ${missing.join(", ")}`);
+}
+
+export const prismStatus = (client: Client) => call(client, "prism_status", {}, PrismStatus);
+export const signalprismStatus = (client: Client) => call(client, "signalprism_status", {}, SignalPrismStatus);
+export const folioprismSummary = (client: Client) => call(client, "folioprism_summary", {}, SummaryResult);
+export const folioprismDataQuality = (client: Client) => call(client, "folioprism_data_quality", {}, DataQualityResult);
+export const folioprismTopStocks = (client: Client, limit = 50) => call(client, "folioprism_top_stocks", { limit }, TopStocksResult);
+export const folioprismAllocation = (client: Client) =>
+  call(client, "folioprism_prism_view", { section: "allocation" }, AllocationViewResult);
+export const folioprismSectors = (client: Client) =>
+  call(client, "folioprism_prism_view", { section: "sectors" }, SectorsViewResult);
+export const folioprismRegions = (client: Client) =>
+  call(client, "folioprism_prism_view", { section: "regions" }, RegionsViewResult);
+export const folioprismStockExposure = (client: Client, ticker: string) =>
+  call(client, "folioprism_stock_exposure", { ticker }, StockExposureResult);
+export const signalprismRecent = (client: Client, days: number) =>
+  call(client, "signalprism_recent", { days, heldOnly: true }, SignalsResult);
+export const signalprismClusters = (client: Client, days: number) =>
+  call(client, "signalprism_clusters", { days }, ClustersResult);

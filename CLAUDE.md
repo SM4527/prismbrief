@@ -10,6 +10,7 @@ Build **PrismBrief**, a scheduled local CLI that starts **prism-mcp** over stdio
 
 The user runs PrismBrief against their personal FolioPrism and SignalPrism stacks. Every brief describes what they hold.
 
+- Percent-only applies to the user's portfolio. Public insider amounts from SignalPrism (value_usd) are allowed in fixtures and briefs.
 - Develop, test and demo only on fixtures, the fake prism-mcp, and prism-mcp pointed at the **sample** stacks (FolioPrism `:8420`, SignalPrism `:8500`).
 - Never read the user's personal PrismBrief config, their personal prism-mcp config, `BRIEF_DIR`, `~/.prismbrief/` (state and logs) or any `.env.personal`. Never run PrismBrief or prism-mcp against personal stacks (`:8430`, `:8510`) unless the user explicitly asks in the current session, and then only `prismbrief status`.
 - Never put `8430` or `8510` in committed code, config, fixtures or tests; the README may mention each once, in prose.
@@ -21,7 +22,7 @@ The user runs PrismBrief against their personal FolioPrism and SignalPrism stack
 
 - **Data access:** only through prism-mcp tools over stdio. Never call FolioPrism, SignalPrism or any other HTTP API directly, and never open the apps' database files.
 - **Contract:** read each tool's `structuredContent` through zod; never parse the plain-text part. A validation failure fails the run with a clear message; it never produces a partial or guessed brief.
-- **Percent only:** at start-up call `prism_status` and exit with code 2 unless the detail level is `percent`. No dollar amounts or portfolio totals in briefs, snapshots, logs or pushes.
+- **Percent only:** at start-up call `prism_status` and exit with code 2 unless the detail level is `percent`. No dollar amounts of the user's portfolio or portfolio totals in briefs, snapshots, logs or pushes. Public insider amounts from SignalPrism (value_usd, total_value_usd) are allowed.
 - **Maths:** use `decimal.js` for every percentage and percentage-point difference; never JS `number`. Thresholds come from config as strings.
 - **Exposure join:** at most 20 `folioprism_stock_exposure` calls per run (highest-scored signals first); the rest show "exposure not looked up".
 - **Snapshots:** percentages and tickers only, in the state folder; keep the last 12 weekly snapshots. The first run has no earlier snapshot and must say so.

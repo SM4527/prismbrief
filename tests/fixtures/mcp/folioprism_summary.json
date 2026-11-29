@@ -1,0 +1,59 @@
+{
+  "name": "My Portfolio",
+  "benchmark": "SPY",
+  "asOf": "2026-11-28T01:02:40.000Z",
+  "holdings": [
+    {
+      "ticker": "VTI",
+      "name": "Vanguard Morningstar Total Stock Market ETF",
+      "weightPct": 27.8,
+      "priceKind": "PRICE",
+      "stale": false
+    },
+    {
+      "ticker": "FXAIX",
+      "name": "Fidelity 500 Index",
+      "weightPct": 20.85,
+      "priceKind": "NAV",
+      "stale": false
+    },
+    {
+      "ticker": "QQQ",
+      "name": "Invesco QQQ Trust",
+      "weightPct": 22.62,
+      "priceKind": "PRICE",
+      "stale": false
+    },
+    {
+      "ticker": "SCHD",
+      "name": "Schwab U.S. Dividend Equity ETF",
+      "weightPct": 6.95,
+      "priceKind": "PRICE",
+      "stale": false
+    },
+    {
+      "ticker": "BND",
+      "name": "Vanguard Total Bond Market Index Fund ETF Shares",
+      "weightPct": 10.42,
+      "priceKind": "PRICE",
+      "stale": false
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple Inc.",
+      "weightPct": 6.23,
+      "priceKind": "PRICE",
+      "stale": false
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft Corporation",
+      "weightPct": 5.14,
+      "priceKind": "PRICE",
+      "stale": false
+    }
+  ],
+  "top10ConcentrationPct": 38.31,
+  "staleTickers": [],
+  "unpricedTickers": []
+}

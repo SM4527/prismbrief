@@ -1,0 +1,25 @@
+{
+  "detail": "percent",
+  "detailNotice": "Detail: percent. No dollar amounts or portfolio total are included.",
+  "apps": [
+    {
+      "app": "folioprism",
+      "enabled": true,
+      "baseUrl": "http://127.0.0.1:8420",
+      "stack": "sample",
+      "reachable": false,
+      "tools": ["folioprism_summary", "folioprism_top_stocks", "folioprism_stock_exposure", "folioprism_data_quality"]
+    },
+    {
+      "app": "signalprism",
+      "enabled": true,
+      "baseUrl": "http://127.0.0.1:8500",
+      "stack": "sample",
+      "reachable": true,
+      "lastPoll": "2026-11-29 12:54 ET",
+      "pausedUntil": null,
+      "tools": ["signalprism_recent", "signalprism_clusters", "signalprism_status"]
+    }
+  ],
+  "notice": "Tool results go to whichever AI app is connected. With a cloud app they leave this machine."
+}

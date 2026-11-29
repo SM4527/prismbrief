@@ -1,0 +1,66 @@
+import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { afterEach, describe, expect, it } from "vitest";
+import { parseConfig } from "../src/config.ts";
+import * as mcp from "../src/mcp/client.ts";
+
+let client: Client | undefined;
+
+/** Connect to the fake prism-mcp with extra fake options. */
+async function fake(...fakeArgs: string[]): Promise<Client> {
+  const config = parseConfig({
+    mode: "sample",
+    prismMcp: { command: "node", args: ["tests/fakes/prism-mcp.ts", ...fakeArgs], configPath: "./tests/fixtures/prism-mcp.sample.json" },
+    briefDir: "./out/sample",
+    stateDir: "./.state-sample",
+  });
+  client = await mcp.connect(config);
+  return client;
+}
+
+afterEach(async () => {
+  await client?.close();
+  client = undefined;
+});
+
+describe("tool wrappers against the fake prism-mcp", () => {
+  it("returns validated results for every tool", async () => {
+    const c = await fake();
+    expect((await mcp.prismStatus(c)).detail).toBe("percent");
+    expect((await mcp.signalprismStatus(c)).parseErrorsTotal).toBe(2);
+    expect((await mcp.folioprismSummary(c)).holdings.length).toBeGreaterThan(0);
+    expect((await mcp.folioprismDataQuality(c)).lookThroughPct).toBeGreaterThan(0);
+    expect((await mcp.folioprismTopStocks(c)).rows.length).toBeGreaterThan(0);
+    expect((await mcp.folioprismAllocation(c)).sections.allocation.benchmark).not.toBeNull();
+    expect(Object.keys((await mcp.folioprismSectors(c)).sections.sectors.portfolio.leaves)).toContain("technology");
+    expect((await mcp.folioprismRegions(c)).sections.regions.portfolio.groups).toHaveProperty("americas");
+    expect((await mcp.signalprismRecent(c, 7)).count).toBe(0);
+    expect((await mcp.signalprismClusters(c, 30)).clusters[0]?.insider_count).toBe(3);
+  });
+
+  it("returns the held and the outside-top-50 exposure shapes", async () => {
+    const c = await fake();
+    expect((await mcp.folioprismStockExposure(c, "aapl")).found).toBe(true);
+    expect(await mcp.folioprismStockExposure(c, "PFE")).toMatchObject({ found: false, ticker: "PFE" });
+  });
+
+  it("serves a scenario fixture", async () => {
+    const c = await fake("--scenario", "signals");
+    const recent = await mcp.signalprismRecent(c, 7);
+    expect(recent.signals.map((s) => s.held_via)).toEqual(["direct", "funds"]);
+  });
+
+  it("throws when a tool returns an error", async () => {
+    const c = await fake("--scenario", "tool-error");
+    await expect(mcp.folioprismSummary(c)).rejects.toThrow("folioprism_summary returned an error");
+  });
+
+  it("throws naming the tool and the field on a schema mismatch", async () => {
+    const c = await fake("--scenario", "bad-shape");
+    await expect(mcp.signalprismStatus(c)).rejects.toThrow("signalprism_status returned data in an unexpected shape at reachable");
+  });
+
+  it("stops when signalprism_status is missing", async () => {
+    const c = await fake("--scenario", "no-signalprism-status");
+    await expect(mcp.requireTools(c, ["signalprism_status"])).rejects.toThrow("missing required tools: signalprism_status");
+  });
+});

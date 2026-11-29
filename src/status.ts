@@ -1,10 +1,16 @@
 import type { Config } from "./config.ts";
-import { connect, prismStatus } from "./mcp/client.ts";
+import { connect, prismStatus, REQUIRED_TOOLS, requireTools } from "./mcp/client.ts";
 
 /** Start-up checks and a one-line summary per app. Returns the exit code: 0 ok, 2 guard refused. */
 export async function runStatus(config: Config): Promise<number> {
   const client = await connect(config);
   try {
+    try {
+      await requireTools(client, REQUIRED_TOOLS);
+    } catch (error) {
+      console.error(`Refusing to run: ${(error as Error).message}. Stop and update prism-mcp.`);
+      return 2;
+    }
     const status = await prismStatus(client);
     console.log(`mode: ${config.mode}, detail: ${status.detail}`);
     for (const app of status.apps) {

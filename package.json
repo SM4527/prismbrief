@@ -15,6 +15,7 @@
     "build": "tsc",
     "test": "npm run build && vitest run",
     "lint": "eslint .",
+    "capture-fixtures": "node scripts/capture-fixtures.ts",
     "privacy-scan": "node scripts/privacy-scan.mjs"
   },
   "dependencies": {
