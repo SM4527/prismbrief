@@ -5,6 +5,9 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseConfig } from "../src/config.ts";
 import { REPO_ROOT } from "../src/paths.ts";
+import { ConfigError } from "../src/config.ts";
+import type { PushMessage } from "../src/notify/pushover.ts";
+import { readRuns } from "../src/state/runs.ts";
 import { runWeekly } from "../src/weekly.ts";
 
 const NOW = new Date("2026-11-29T18:00:00Z");
@@ -19,7 +22,7 @@ function tempConfig() {
     briefDir: "./out/sample",
     stateDir: "./.state-sample",
   });
-  return { ...config, briefDir: path.join(root, "briefs"), stateDir: path.join(root, "state") };
+  return { ...config, briefDir: path.join(root, "briefs"), stateDir: path.join(root, "state"), logDir: path.join(root, "logs") };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -52,6 +55,96 @@ describe("runWeekly", () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     await runWeekly(config, { dryRun: true, json: true }, NOW);
     expect(JSON.parse(String(log.mock.calls[0]?.[0])).date).toBe("2026-11-29");
+  });
+});
+
+/** The same config running the fake prism-mcp with other arguments. */
+const withFake = (config: ReturnType<typeof tempConfig>, ...args: string[]) => ({
+  ...config,
+  prismMcp: { ...config.prismMcp, args: ["tests/fakes/prism-mcp.ts", ...args] },
+});
+
+function recorder() {
+  const sent: PushMessage[] = [];
+  return { sent, send: async (push: PushMessage) => (sent.push(push), true) };
+}
+
+const hoursAfter = (hours: number) => new Date(NOW.getTime() + hours * 3_600_000);
+const options = { dryRun: false, json: false };
+
+describe("runWeekly pushes and records", () => {
+  it("pushes the counts, records the run and logs without brief text", async () => {
+    const config = tempConfig();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { sent, send } = recorder();
+    expect(await runWeekly(config, options, NOW, send)).toBe(0);
+    expect(sent).toEqual([
+      { title: "PrismBrief · week to Sun Nov 29", message: "0 insider buys in your holdings · 1 cluster · 1 data warning. Open your brief.", priority: 0 },
+    ]);
+    const runs = await readRuns(config.stateDir);
+    expect(runs.lastWeekly).toEqual({ at: NOW.toISOString(), date: "2026-11-29" });
+    const [file] = readdirSync(config.logDir);
+    const log = readFileSync(path.join(config.logDir, file!), "utf8");
+    expect(log).toContain("weekly start");
+    expect(log).toMatch(/weekly tool folioprism_summary [0-9]+ ms/);
+    expect(log).toContain("weekly push sent (normal)");
+    expect(log).not.toContain("PrismBrief");
+    expect(log).not.toContain("holdings");
+  });
+
+  it("a dry run shows the would-be push and sends nothing", async () => {
+    const config = tempConfig();
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const { sent, send } = recorder();
+    await runWeekly(config, { dryRun: true, json: false }, NOW, send);
+    expect(sent).toHaveLength(1);
+    expect(existsSync(config.logDir)).toBe(false);
+    expect(String(log.mock.calls[0]?.[0])).toContain("# PrismBrief");
+  });
+});
+
+describe("runWeekly failures", () => {
+  it("pushes the reason once, writes no brief, records it, and says recovered once", async () => {
+    const config = tempConfig();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { sent, send } = recorder();
+    const down = { ...config, prismMcp: { ...config.prismMcp, args: ["tests/fakes/does-not-exist.ts"] } };
+    expect(await runWeekly(down, options, NOW, send)).toBe(1);
+    expect(await runWeekly(down, options, hoursAfter(1), send)).toBe(1);
+    expect(sent).toEqual([{ title: "PrismBrief watchdog", message: "PrismBrief weekly failed: prism-mcp is not starting or answering", priority: 1 }]);
+    expect(existsSync(config.briefDir)).toBe(false);
+    expect(Object.keys((await readRuns(config.stateDir)).failures)).toEqual(["weekly-run"]);
+    expect((await readRuns(config.stateDir)).lastWeekly).toBeNull();
+
+    expect(await runWeekly(config, options, hoursAfter(2), send)).toBe(0);
+    expect(sent.map((p) => p.message)).toContain("PrismBrief weekly is working again");
+    expect(sent.filter((p) => p.message === "PrismBrief weekly is working again")).toHaveLength(1);
+    expect((await readRuns(config.stateDir)).failures).toEqual({});
+  });
+
+  it("names the app that is not answering and writes no partial brief", async () => {
+    const config = tempConfig();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { sent, send } = recorder();
+    expect(await runWeekly(withFake(config, "--scenario", "app-unreachable"), options, NOW, send)).toBe(1);
+    expect(sent.map((p) => [p.message, p.priority])).toEqual([["PrismBrief weekly failed: FolioPrism isn't answering", 1]]);
+    expect(existsSync(config.briefDir)).toBe(false);
+  });
+
+  it("reports a tool error with its reason only", async () => {
+    const config = tempConfig();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { sent, send } = recorder();
+    expect(await runWeekly(withFake(config, "--scenario", "tool-error"), options, NOW, send)).toBe(1);
+    expect(sent[0]?.message).toBe("PrismBrief weekly failed: folioprism_summary returned an error");
+  });
+
+  it("a guard refusal throws ConfigError and pushes nothing", async () => {
+    const config = tempConfig();
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { sent, send } = recorder();
+    await expect(runWeekly(withFake(config, "--detail", "full"), options, NOW, send)).rejects.toBeInstanceOf(ConfigError);
+    expect(sent).toEqual([]);
   });
 });
 

@@ -1,10 +1,19 @@
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { type Config, ConfigError } from "./config.ts";
 import { etDate } from "./facts/dates.ts";
-import { connect, folioprismDataQuality, prismStatus, REQUIRED_TOOLS, requireTools, signalprismStatus } from "./mcp/client.ts";
+import { openLog, type RunLog } from "./log.ts";
+import {
+  connect,
+  folioprismDataQuality,
+  observeCalls,
+  prismStatus,
+  REQUIRED_TOOLS,
+  requireTools,
+  signalprismStatus,
+} from "./mcp/client.ts";
 import { assertStack } from "./mcp/guards.ts";
 import { watchdogPush } from "./notify/format.ts";
-import { deliver, type PushMessage } from "./notify/pushover.ts";
+import { deliver, type Send, sendLogged } from "./notify/pushover.ts";
 import { withLock } from "./state/lock.ts";
 import { readRuns, writeRuns } from "./state/runs.ts";
 import { evaluate, type Observation } from "./watchdog/checks.ts";
@@ -14,13 +23,11 @@ export interface DailyOptions {
   dryRun: boolean;
 }
 
-export type Send = (push: PushMessage) => Promise<boolean>;
-
 /**
  * Collect what the checks need. A stack mismatch refuses to start (ConfigError); any other failure means
  * prism-mcp is not answering. Portfolio tools are skipped unless the detail level is `percent`.
  */
-async function observe(config: Config): Promise<Observation> {
+async function observe(config: Config, log: RunLog): Promise<Observation> {
   let client: Client | undefined;
   try {
     client = await connect(config);
@@ -33,7 +40,7 @@ async function observe(config: Config): Promise<Observation> {
     return { mcpUp: true, status, signal, quality };
   } catch (error) {
     if (error instanceof ConfigError) throw error;
-    console.error(`prism-mcp check failed: ${(error as Error).message}`);
+    log.line(`prism-mcp check failed: ${(error as Error).message}`);
     return { mcpUp: false, status: null, signal: null, quality: null };
   } finally {
     await client?.close();
@@ -50,18 +57,28 @@ export async function runDaily(
   now: Date = new Date(),
   send: Send = (push) => deliver(config, push, { dryRun: options.dryRun }),
 ): Promise<number> {
-  return withLock(config.stateDir, async () => {
-    const runs = await readRuns(config.stateDir);
-    const observed = await observe(config);
-    const results = evaluate(observed, runs, config, now);
-    const { pushes, failures } = decide(results, runs.failures, now, config.watchdog.slowRepushDays);
-    for (const result of results) console.log(`check ${result.id}: ${result.ok ? "ok" : "FAIL"}`);
-    for (const { result, kind } of pushes) await send(watchdogPush(result.text, kind));
-    console.log(`Watchdog done: ${results.filter((r) => !r.ok).length} failing, ${pushes.length} push(es).`);
-    if (!options.dryRun) {
-      const lastParseErrorCount = observed.signal?.parseErrorsTotal ?? runs.lastParseErrorCount;
-      await writeRuns(config.stateDir, { ...runs, failures, lastParseErrorCount, lastDaily: { at: now.toISOString(), date: etDate(now) } });
-    }
-    return 0;
-  }, now);
+  const log = openLog(config, "daily", now, options.dryRun);
+  observeCalls((name, ms) => log.line(`tool ${name} ${ms} ms`));
+  try {
+    const work = () => watchdog(config, options, now, send, log);
+    return options.dryRun ? await work() : await withLock(config.stateDir, work, now, log.line);
+  } finally {
+    observeCalls(undefined);
+  }
+}
+
+async function watchdog(config: Config, options: DailyOptions, now: Date, send: Send, log: RunLog): Promise<number> {
+  log.line(`start${options.dryRun ? " (dry run)" : ""}`);
+  const runs = await readRuns(config.stateDir);
+  const observed = await observe(config, log);
+  const results = evaluate(observed, runs, config, now);
+  const { pushes, failures } = decide(results, runs.failures, now, config.watchdog.slowRepushDays);
+  for (const result of results) log.line(`check ${result.id}: ${result.ok ? "ok" : "FAIL"}`);
+  for (const { result, kind } of pushes) await sendLogged(send, watchdogPush(result.text, kind), log);
+  log.line(`done: ${results.filter((r) => !r.ok).length} failing, ${pushes.length} push(es)`);
+  if (!options.dryRun) {
+    const lastParseErrorCount = observed.signal?.parseErrorsTotal ?? runs.lastParseErrorCount;
+    await writeRuns(config.stateDir, { ...runs, failures, lastParseErrorCount, lastDaily: { at: now.toISOString(), date: etDate(now) } });
+  }
+  return 0;
 }

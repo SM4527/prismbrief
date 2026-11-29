@@ -31,6 +31,8 @@ describe("prismbrief status", () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("mode: sample, detail: percent");
     expect(result.stdout).toContain("folioprism: reachable (sample stack)");
+    expect(result.stdout).toContain("last weekly:");
+    expect(result.stdout).toContain("open failures:");
   });
 
   it("exits 2 when the detail level is not percent", () => {

@@ -24,7 +24,12 @@ async function staleReason(file: string, now: Date): Promise<string | null> {
 }
 
 /** Run `work` while holding `prismbrief.lock` in the state folder. A stale lock is cleared and logged. */
-export async function withLock<T>(stateDir: string, work: () => Promise<T>, now: Date = new Date()): Promise<T> {
+export async function withLock<T>(
+  stateDir: string,
+  work: () => Promise<T>,
+  now: Date = new Date(),
+  warn: (text: string) => void = console.error,
+): Promise<T> {
   const file = path.join(stateDir, LOCK_FILE);
   await mkdir(stateDir, { recursive: true });
   const content = JSON.stringify({ pid: process.pid, at: now.toISOString() });
@@ -34,7 +39,7 @@ export async function withLock<T>(stateDir: string, work: () => Promise<T>, now:
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
     const reason = await staleReason(file, now);
     if (!reason) throw new LockHeldError(`Another PrismBrief run is in progress (${file}).`);
-    console.error(`Cleared stale lock: ${reason}.`);
+    warn(`Cleared stale lock: ${reason}.`);
     await writeFile(file, content);
   }
   try {

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import * as z from "zod";
 import { isInside, REPO_ROOT } from "./paths.ts";
@@ -16,6 +17,8 @@ const ConfigSchema = z.strictObject({
   }),
   briefDir: z.string(),
   stateDir: z.string(),
+  /** Personal mode only; default `~/.prismbrief/logs`. Sample mode always logs under the state folder. */
+  logDir: z.string().optional(),
   weekly: z
     .strictObject({
       signalDays: z.number().int().default(7),
@@ -63,7 +66,7 @@ const ConfigSchema = z.strictObject({
     }),
 });
 
-export type Config = z.infer<typeof ConfigSchema>;
+export type Config = z.infer<typeof ConfigSchema> & { logDir: string };
 
 /** Thrown when the config is invalid or a guard refuses to start; the CLI exits with code 2. */
 export class ConfigError extends Error {}
@@ -72,7 +75,9 @@ function refuse(reason: string): never {
   throw new ConfigError(`Refusing to start: ${reason}`);
 }
 
-function assertSamplePaths(config: Config, repoRoot: string): void {
+type Parsed = z.infer<typeof ConfigSchema>;
+
+function assertSamplePaths(config: Parsed, repoRoot: string): void {
   const same = (value: string, expected: string) => path.relative(path.resolve(repoRoot, value), path.resolve(repoRoot, expected)) === "";
   if (!same(config.briefDir, SAMPLE_BRIEF_DIR)) {
     refuse(`sample mode requires briefDir ./${SAMPLE_BRIEF_DIR}, got ${config.briefDir}`);
@@ -83,11 +88,12 @@ function assertSamplePaths(config: Config, repoRoot: string): void {
 }
 
 /** Personal mode: every path is written absolute and lies outside the repo. */
-function assertPersonalPaths(config: Config, repoRoot: string): void {
+function assertPersonalPaths(config: Parsed, repoRoot: string): void {
   const outside: [string, string][] = [
     ["briefDir", config.briefDir],
     ["stateDir", config.stateDir],
     ["prismMcp.configPath", config.prismMcp.configPath],
+    ...(config.logDir ? [["logDir", config.logDir] as [string, string]] : []),
   ];
   for (const [name, value] of outside) {
     if (!path.isAbsolute(value)) refuse(`personal mode requires an absolute ${name}, got ${value}`);
@@ -115,8 +121,10 @@ export function parseConfig(raw: unknown, repoRoot: string = REPO_ROOT): Config 
   if (parsed.mode === "sample") assertSamplePaths(parsed, repoRoot);
   else assertPersonalPaths(parsed, repoRoot);
   assertLoopback(parsed.narrator.baseUrl);
+  const logDir = parsed.mode === "sample" ? path.join(path.resolve(repoRoot, parsed.stateDir), "logs") : (parsed.logDir ?? path.join(os.homedir(), ".prismbrief", "logs"));
   return {
     ...parsed,
+    logDir,
     briefDir: path.resolve(repoRoot, parsed.briefDir),
     stateDir: path.resolve(repoRoot, parsed.stateDir),
     prismMcp: { ...parsed.prismMcp, configPath: path.resolve(repoRoot, parsed.prismMcp.configPath) },

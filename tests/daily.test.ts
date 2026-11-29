@@ -26,6 +26,7 @@ const configWith = (...fakeArgs: string[]) =>
     prismMcp: { command: process.execPath, args: ["tests/fakes/prism-mcp.ts", "--stack", "personal", ...fakeArgs], configPath: path.join(root, "prism-mcp.json") },
     briefDir: path.join(root, "briefs"),
     stateDir: path.join(root, "state"),
+    logDir: path.join(root, "logs"),
   });
 
 const SUNDAY = new Date("2026-11-29T18:00:00Z");

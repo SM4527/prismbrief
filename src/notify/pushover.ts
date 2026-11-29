@@ -1,4 +1,5 @@
 import { ConfigError, type Config } from "../config.ts";
+import type { RunLog } from "../log.ts";
 
 export const PUSHOVER_URL = "https://api.pushover.net/1/messages.json";
 
@@ -58,4 +59,12 @@ export async function deliver(config: Config, push: PushMessage, options: Delive
   }
   await sendPush(push, env, options.apiUrl);
   return true;
+}
+
+export type Send = (push: PushMessage) => Promise<boolean>;
+
+/** Send one push and log the outcome: priority only, never the text. */
+export async function sendLogged(send: Send, push: PushMessage, log: RunLog): Promise<void> {
+  const sent = await send(push);
+  log.line(`push ${sent ? "sent" : "not sent"} (${push.priority === 1 ? "high" : "normal"})`);
 }

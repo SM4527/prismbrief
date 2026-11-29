@@ -26,16 +26,28 @@ export async function connect(config: Config): Promise<Client> {
   return client;
 }
 
+let observer: ((name: string, ms: number) => void) | undefined;
+
+/** Report each tool call's name and duration (never its arguments or result) to `fn`; `undefined` stops. */
+export const observeCalls = (fn: typeof observer): void => {
+  observer = fn;
+};
+
 /** Call a tool and validate its `structuredContent`; the text part is never read. */
 async function call<S extends z.ZodType>(client: Client, name: string, args: Record<string, unknown>, schema: S): Promise<z.infer<S>> {
-  const result = await client.callTool({ name, arguments: args });
-  if (result.isError) throw new Error(`${name} returned an error`);
-  const parsed = schema.safeParse(result.structuredContent);
-  if (!parsed.success) {
-    const path = parsed.error.issues[0]?.path.join(".") || "(root)";
-    throw new Error(`${name} returned data in an unexpected shape at ${path}`);
+  const start = performance.now();
+  try {
+    const result = await client.callTool({ name, arguments: args });
+    if (result.isError) throw new Error(`${name} returned an error`);
+    const parsed = schema.safeParse(result.structuredContent);
+    if (!parsed.success) {
+      const path = parsed.error.issues[0]?.path.join(".") || "(root)";
+      throw new Error(`${name} returned data in an unexpected shape at ${path}`);
+    }
+    return parsed.data;
+  } finally {
+    observer?.(name, Math.round(performance.now() - start));
   }
-  return parsed.data;
 }
 
 /** Every prism-mcp tool PrismBrief calls. */
