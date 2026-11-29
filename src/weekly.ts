@@ -3,6 +3,7 @@ import { type Config, ConfigError } from "./config.ts";
 import { buildFacts, type Built } from "./facts/build.ts";
 import { etDate } from "./facts/dates.ts";
 import type { BriefFacts } from "./facts/types.ts";
+import { realSleep, type Sleep, withGrace } from "./grace.ts";
 import { openLog, type RunLog } from "./log.ts";
 import { connect, observeCalls } from "./mcp/client.ts";
 import { weeklyPush, watchdogPush } from "./notify/format.ts";
@@ -56,12 +57,13 @@ export async function runWeekly(
   options: WeeklyOptions,
   now: Date = new Date(),
   send: Send = (push) => deliver(config, push, { dryRun: options.dryRun }),
+  sleep: Sleep = realSleep,
 ): Promise<number> {
   const log = openLog(config, "weekly", now, options.dryRun);
   if (options.dryRun) return dryRun(config, options, now, send, log);
   observeCalls((name, ms) => log.line(`tool ${name} ${ms} ms`));
   try {
-    return await withLock(config.stateDir, () => weekly(config, now, send, log), now, log.line);
+    return await withLock(config.stateDir, () => weekly(config, now, send, log, sleep), now, log.line);
   } finally {
     observeCalls(undefined);
   }
@@ -74,13 +76,34 @@ async function dryRun(config: Config, options: WeeklyOptions, now: Date, send: S
   return 0;
 }
 
-async function weekly(config: Config, now: Date, send: Send, log: RunLog): Promise<number> {
+interface Attempt {
+  built: Built;
+  missing: string | null;
+}
+
+/** Build the facts, re-trying while prism-mcp or an app is not answering (the machine may just have woken). */
+async function buildWithGrace(config: Config, now: Date, log: RunLog, sleep: Sleep): Promise<Attempt> {
+  const attempt = async (): Promise<Attempt | Error> => {
+    try {
+      const built = await build(config, now);
+      return { built, missing: unanswered(built.facts) };
+    } catch (error) {
+      if ((error as Error).message === PRISM_MCP_DOWN) return error as Error;
+      throw error;
+    }
+  };
+  const failing = (result: Attempt | Error) => (result instanceof Error ? ["prism-mcp"] : result.missing ? ["apps-reachable"] : []);
+  const result = await withGrace(config, log, sleep, attempt, failing);
+  if (result instanceof Error) throw result;
+  return result;
+}
+
+async function weekly(config: Config, now: Date, send: Send, log: RunLog, sleep: Sleep): Promise<number> {
   log.line("start");
   const runs = await readRuns(config.stateDir);
   let facts: BriefFacts;
   try {
-    const built = await build(config, now);
-    const missing = unanswered(built.facts);
+    const { built, missing } = await buildWithGrace(config, now, log, sleep);
     if (missing) throw new Error(missing);
     const brief = render(built.facts, config);
     await writeAtomic(path.join(config.briefDir, `${LOCAL_DATE.format(now)}-weekly.md`), brief);

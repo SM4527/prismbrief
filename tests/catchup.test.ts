@@ -24,6 +24,7 @@ function setup(lastWeekly: string | null) {
       briefDir: "./out/sample",
       stateDir: "./.state-sample",
     }),
+      watchdog: { graceMaxSec: 0 },
     briefDir: path.join(root, "briefs"),
     stateDir: path.join(root, "state"),
     logDir: path.join(root, "logs"),

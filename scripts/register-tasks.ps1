@@ -3,7 +3,7 @@
   Registers the PrismBrief Daily task in Windows Task Scheduler.
 .DESCRIPTION
   Resolves absolute paths for node.exe, dist\cli.js and the config file, checks that each exists, and registers
-  one task, PrismBrief Daily (7:10 AM), to run only while you are logged on, starting in the repo. A missed start runs
+  one task, PrismBrief Daily (default 20:10 local time, see -At), to run only while you are logged on, starting in the repo. A missed start runs
   as soon as possible. The daily run checks health and writes the weekly brief when it is due (the first run since
   Sunday 00:00 ET), so there is no separate weekly task; an existing PrismBrief Weekly task is removed.
   No secrets go on the command line: the Pushover keys come from user-level environment variables.
@@ -12,12 +12,16 @@
 .PARAMETER EnvFile
   Optional absolute path to an env file (for example with the Pushover keys). Only its existence is checked; it is
   never read or printed. When given, node starts with --env-file=<path> in the task.
+.PARAMETER At
+  Local time of the daily trigger as HH:mm (24 hour). Default 20:10. If the computer is asleep then, the task runs as
+  soon as possible after it wakes.
 .PARAMETER DryRun
   Check the paths and print what would be registered, without registering anything.
 #>
 param(
   [string]$ConfigPath = $env:PRISMBRIEF_CONFIG,
   [string]$EnvFile,
+  [string]$At = "20:10",
   [switch]$DryRun
 )
 
@@ -38,17 +42,18 @@ foreach ($path in $required) {
 
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)
 $principal = New-ScheduledTaskPrincipal -UserId ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
-$trigger = New-ScheduledTaskTrigger -Daily -At "7:10AM"
+if ($At -notmatch '^([01]\d|2[0-3]):[0-5]\d$') { throw "At must be a 24 hour time like 20:10, got: $At" }
+$trigger = New-ScheduledTaskTrigger -Daily -At ([datetime]::ParseExact($At, "HH:mm", $null))
 
 $envFlag = if ($EnvFile) { "--env-file=`"$EnvFile`" " } else { "" }
 $arguments = "$envFlag`"$cli`" run daily --config `"$ConfigPath`""
 $action = New-ScheduledTaskAction -Execute $node -Argument $arguments -WorkingDirectory $repo
 
 if ($DryRun) {
-  Write-Host "Would register 'PrismBrief Daily': $node $arguments (start in $repo)"
+  Write-Host "Would register 'PrismBrief Daily': $node $arguments (start in $repo) daily at $At"
 } else {
   Register-ScheduledTask -TaskName "PrismBrief Daily" -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-  Write-Host "Registered 'PrismBrief Daily': $node $arguments (start in $repo)"
+  Write-Host "Registered 'PrismBrief Daily': $node $arguments (start in $repo) daily at $At"
 }
 
 # The weekly brief is now part of the daily run; remove the old separate task if it exists.

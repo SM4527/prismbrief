@@ -50,15 +50,15 @@ For your own stacks:
 
 1. Write a config outside the repo with `mode: "personal"` and absolute `briefDir`, `stateDir`, `prismMcp.command` and `prismMcp.configPath` (see `config.example.json`). PrismBrief refuses to start if any of them is inside the repo. Point `PRISMBRIEF_CONFIG` or `--config` at it.
 2. For pushes, create a Pushover application and set `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY` as user environment variables, or keep them in an env file outside the repo and pass it with `-EnvFile` in the next step. Set `pushover.enabled` in the config.
-3. Register the one daily task (7:10 AM, only while you are logged on, run after a missed start):
+3. Register the one daily task (default 20:10 local time, only while you are logged on, run as soon as possible after a missed start):
 
 ```
 npm run build
-powershell -File scripts\register-tasks.ps1 -ConfigPath C:\path\outside\repo\prismbrief.json [-EnvFile C:\path\outside\repo\.env]
+powershell -File scripts\register-tasks.ps1 -ConfigPath C:\path\outside\repo\prismbrief.json [-EnvFile C:\path\outside\repo\.env] [-At 20:10]
 powershell -File scripts\unregister-tasks.ps1     # remove it
 ```
 
-The script stores absolute paths for `node.exe`, `dist\cli.js` and the config, checks each exists, starts in the repo, and never puts secrets on the command line. `-DryRun` prints what it would do.
+The evening default suits a laptop that sleeps most of the day: if it is asleep or off at the trigger time, the task runs right after the next wake or logon instead, so a missed run just happens on wake. Pick another local time with `-At HH:mm`. The script stores absolute paths for `node.exe`, `dist\cli.js` and the config, checks each exists, starts in the repo, and never puts secrets on the command line. `-DryRun` prints what it would do.
 
 ## Commands
 
@@ -78,7 +78,7 @@ A failed run writes no brief and sends one high-priority push with the reason, a
 
 ## Daily watchdog
 
-Checks prism-mcp and each app are reachable, detail level `percent`, prices stale (over `watchdog.priceStaleBusinessDays` NYSE business days), SignalPrism polling (no good poll in `watchdog.pollStaleHours`, judged on ET weekdays 07:00 to 22:30), rising parse errors, weekly brief due, and fund-holdings age. A failing check pushes when it starts and again after 24 hours (the fund-holdings check every `watchdog.slowRepushDays`, default 7).
+Checks prism-mcp and each app are reachable, detail level `percent`, prices stale (over `watchdog.priceStaleBusinessDays` NYSE business days), SignalPrism polling (no good poll in `watchdog.pollStaleHours`, judged on ET weekdays 07:00 to 22:30), rising parse errors, weekly brief due, and fund-holdings age. Checks that often fail only because the machine just woke (prism-mcp or an app not answering, SignalPrism not polling yet) are re-checked every `watchdog.graceIntervalSec` (default 120) for up to `watchdog.graceMaxSec` (default 600) before they count as a failure; `run weekly` does the same for prism-mcp and the apps. Other checks never wait, and a dry run never waits. A failing check pushes when it starts and again after 24 hours (the fund-holdings check every `watchdog.slowRepushDays`, default 7).
 
 ## Config
 

@@ -28,6 +28,7 @@ const configWith = (...fakeArgs: string[]) =>
     prismMcp: { command: process.execPath, args: ["tests/fakes/prism-mcp.ts", "--stack", "personal", ...fakeArgs], configPath: path.join(root, "prism-mcp.json") },
     briefDir: path.join(root, "briefs"),
     stateDir: path.join(root, "state"),
+    watchdog: { graceMaxSec: 0 },
     logDir: path.join(root, "logs"),
   });
 

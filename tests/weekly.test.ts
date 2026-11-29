@@ -20,6 +20,7 @@ function tempConfig() {
     mode: "sample",
     prismMcp: { command: "node", args: ["tests/fakes/prism-mcp.ts"], configPath: "./tests/fixtures/prism-mcp.sample.json" },
     briefDir: "./out/sample",
+    watchdog: { graceMaxSec: 0 },
     stateDir: "./.state-sample",
   });
   return { ...config, briefDir: path.join(root, "briefs"), stateDir: path.join(root, "state"), logDir: path.join(root, "logs") };

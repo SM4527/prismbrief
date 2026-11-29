@@ -11,6 +11,7 @@ import {
   requireTools,
   signalprismStatus,
 } from "./mcp/client.ts";
+import { isGraceCheck, realSleep, type Sleep, withGrace } from "./grace.ts";
 import { assertStack } from "./mcp/guards.ts";
 import { watchdogPush } from "./notify/format.ts";
 import { deliver, type Send, sendLogged } from "./notify/pushover.ts";
@@ -18,6 +19,9 @@ import { withLock } from "./state/lock.ts";
 import { readRuns, writeRuns } from "./state/runs.ts";
 import { evaluate, type Observation } from "./watchdog/checks.ts";
 import { decide } from "./watchdog/dedup.ts";
+
+/** A dry run is a manual look; it never waits. */
+const noGrace = (config: Config): Config => ({ ...config, watchdog: { ...config.watchdog, graceMaxSec: 0 } });
 
 export interface DailyOptions {
   dryRun: boolean;
@@ -56,22 +60,27 @@ export async function runDaily(
   options: DailyOptions,
   now: Date = new Date(),
   send: Send = (push) => deliver(config, push, { dryRun: options.dryRun }),
+  sleep: Sleep = realSleep,
 ): Promise<number> {
   const log = openLog(config, "daily", now, options.dryRun);
   observeCalls((name, ms) => log.line(`tool ${name} ${ms} ms`));
   try {
-    const work = () => watchdog(config, options, now, send, log);
+    const work = () => watchdog(config, options, now, send, log, sleep);
     return options.dryRun ? await work() : await withLock(config.stateDir, work, now, log.line);
   } finally {
     observeCalls(undefined);
   }
 }
 
-async function watchdog(config: Config, options: DailyOptions, now: Date, send: Send, log: RunLog): Promise<number> {
+async function watchdog(config: Config, options: DailyOptions, now: Date, send: Send, log: RunLog, sleep: Sleep): Promise<number> {
   log.line(`start${options.dryRun ? " (dry run)" : ""}`);
   const runs = await readRuns(config.stateDir);
-  const observed = await observe(config, log);
-  const results = evaluate(observed, runs, config, now);
+  const attempt = async (waitedMs: number) => {
+    const observed = await observe(config, log);
+    return { observed, results: evaluate(observed, runs, config, new Date(now.getTime() + waitedMs)) };
+  };
+  const failingIds = ({ results }: Awaited<ReturnType<typeof attempt>>) => results.filter((r) => !r.ok && isGraceCheck(r.id)).map((r) => r.id);
+  const { observed, results } = await withGrace(options.dryRun ? noGrace(config) : config, log, sleep, attempt, failingIds);
   const { pushes, failures, suppressed } = decide(results, runs.failures, now, config.watchdog.slowRepushDays);
   for (const result of results) log.line(`check ${result.id}: ${result.ok ? "ok" : "FAIL"}`);
   for (const id of suppressed) log.line(`push suppressed for ${id}: a weekly failure is open`);
