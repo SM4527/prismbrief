@@ -169,14 +169,26 @@ describe("decide", () => {
   it("pushes a new failure once and not again within 24 hours", () => {
     const first = decide([fail("a")], {}, T0, 7);
     expect(first.pushes.map((p) => [p.result.id, p.kind])).toEqual([["a", "failing"]]);
-    expect(decide([fail("a")], first.failures, later(23.9), 7).pushes).toEqual([]);
+    expect(decide([fail("a")], first.failures, later(22.9), 7).pushes).toEqual([]);
   });
 
-  it("pushes again after 24 hours and keeps the original start", () => {
+  it("pushes again from 23 hours on and keeps the original start", () => {
     const first = decide([fail("a")], {}, T0, 7);
-    const again = decide([fail("a")], first.failures, later(24), 7);
+    const again = decide([fail("a")], first.failures, later(23), 7);
     expect(again.pushes).toHaveLength(1);
-    expect(again.failures.a).toEqual({ since: T0.toISOString(), lastPushedAt: later(24).toISOString() });
+    expect(again.failures.a).toEqual({ since: T0.toISOString(), lastPushedAt: later(23).toISOString() });
+  });
+
+  it("pushes a persistent failure every day when runs are a few seconds under 24 hours apart", () => {
+    let failures = decide([fail("a")], {}, T0, 7).failures;
+    let pushed = 1;
+    for (let day = 1; day <= 4; day++) {
+      const at = new Date(T0.getTime() + day * 86_400_000 - day * 5_000);
+      const next = decide([fail("a")], failures, at, 7);
+      pushed += next.pushes.length;
+      failures = next.failures;
+    }
+    expect(pushed).toBe(5);
   });
 
   it("pushes one recovery and then forgets the failure", () => {
@@ -194,8 +206,8 @@ describe("decide", () => {
   it("re-pushes a slow check only after slowRepushDays", () => {
     const first = decide([fail("fund-holdings-age", true)], {}, T0, 7);
     expect(first.pushes).toHaveLength(1);
-    expect(decide([fail("fund-holdings-age", true)], first.failures, later(24 * 7 - 1), 7).pushes).toEqual([]);
-    expect(decide([fail("fund-holdings-age", true)], first.failures, later(24 * 7), 7).pushes).toHaveLength(1);
+    expect(decide([fail("fund-holdings-age", true)], first.failures, later(24 * 7 - 2), 7).pushes).toEqual([]);
+    expect(decide([fail("fund-holdings-age", true)], first.failures, later(24 * 7 - 1), 7).pushes).toHaveLength(1);
   });
 
   it("keeps the state of a check that was not evaluated", () => {

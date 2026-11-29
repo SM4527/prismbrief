@@ -5,6 +5,10 @@ import { etDate, etMinutes } from "../src/facts/dates.ts";
 describe("isBusinessDay", () => {
   it.each([
     ["2025-01-09", "national day of mourning"],
+    ["2025-04-18", "Good Friday 2025"],
+    ["2027-03-26", "Good Friday 2027"],
+    ["2029-03-30", "Good Friday 2029"],
+    ["2030-04-19", "Good Friday 2030"],
     ["2025-11-27", "Thanksgiving 2025"],
     ["2026-04-03", "Good Friday 2026"],
     ["2026-06-19", "Juneteenth on a Friday"],

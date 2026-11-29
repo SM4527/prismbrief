@@ -51,14 +51,14 @@ describe("runDaily with the fake prism-mcp", () => {
     ]);
   });
 
-  it("does not push the fund check again within 7 days, then does at 7 days", async () => {
+  it("does not push the fund check again within 7 days, then does from 7 days less an hour", async () => {
     const config = configWith();
     const { sent, send } = recorder();
     await runDaily(config, { dryRun: false }, SUNDAY, send);
     await runDaily(config, { dryRun: false }, hoursAfter(SUNDAY, 24), send);
-    await runDaily(config, { dryRun: false }, hoursAfter(SUNDAY, 24 * 7 - 1), send);
+    await runDaily(config, { dryRun: false }, hoursAfter(SUNDAY, 24 * 7 - 2), send);
     expect(fundPushes(sent)).toHaveLength(1);
-    await runDaily(config, { dryRun: false }, hoursAfter(SUNDAY, 24 * 7), send);
+    await runDaily(config, { dryRun: false }, hoursAfter(SUNDAY, 24 * 7 - 1), send);
     expect(fundPushes(sent)).toHaveLength(2);
   });
 
