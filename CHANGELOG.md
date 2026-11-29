@@ -15,5 +15,6 @@ First release. The brief is fully deterministic; no model is involved.
 - Stocks you do not hold render as "not held · on your watchlist".
 - Single daily task: `run daily` writes the weekly brief when it is due (none since the most recent Sunday 00:00 ET), then runs the watchdog; the separate weekly task is removed on registration.
 - Weekly-due push suppressed while a weekly failure is open.
+- Start-failure push: a scheduled run refused at config load or by a start-up guard sends one high-priority "PrismBrief couldn't start" push with the refusal text, once per 23 hours per message.
 - Optional `-EnvFile` for `register-tasks.ps1`.
 - The unused `narrator` config key was removed; a config that still has it is refused as an unknown key.

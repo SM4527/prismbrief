@@ -74,6 +74,8 @@ Exit codes: 0 ok, 1 run failed, 2 config or guard refused to start.
 
 A failed run writes no brief and sends one high-priority push with the reason, at most once a day; the next good run sends a recovery push.
 
+**Start failures.** When a scheduled run (`run daily` or `run weekly`, not `--dry-run`, `status` or `test-push`) is refused at config load, by a path guard or by a start-up guard, it exits 2 and sends one high-priority push, "PrismBrief couldn't start", whose message is the refusal text only. This works even when the config is unreadable, because it uses the default Pushover URL and the tokens from the environment. It is skipped when the tokens are not both set, or when the config parsed and has `pushover.enabled` false. The same message is pushed at most once per 23 hours (a marker file in the system temp folder, cleared by the next successful start); a different message pushes immediately. Because it depends only on the environment, it can also fire in sample mode if both tokens are set; set them only in personal setups.
+
 ## Daily watchdog
 
 Checks prism-mcp and each app are reachable, detail level `percent`, prices stale (over `watchdog.priceStaleBusinessDays` NYSE business days), SignalPrism polling (no good poll in `watchdog.pollStaleHours`, judged on ET weekdays 07:00 to 22:30), rising parse errors, weekly brief due, and fund-holdings age. A failing check pushes when it starts and again after 24 hours (the fund-holdings check every `watchdog.slowRepushDays`, default 7).
