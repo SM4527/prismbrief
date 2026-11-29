@@ -1,10 +1,10 @@
 # PrismBrief
 
-A scheduled local CLI that calls FolioPrism and SignalPrism through prism-mcp and writes a weekly Markdown brief, with a daily watchdog that pushes only when something breaks. Percent only: no dollar amounts anywhere.
+A scheduled local CLI that calls FolioPrism and SignalPrism through prism-mcp and writes a weekly Markdown brief, with a daily watchdog that pushes only when something breaks. Percent only: no dollar amounts of your portfolio anywhere.
 
 **Research tool, not investment advice.**
 
-Status: milestone 0 (config guards and `prismbrief status`). The brief and watchdog are not built yet.
+Status: phase 1 (weekly brief, daily watchdog, Pushover, Task Scheduler scripts). The local-model summary and the public release come after a trial.
 
 ## Sample quick start
 
@@ -14,14 +14,62 @@ Needs Node 24, a built `prism-mcp` next to this repo, and the sample FolioPrism 
 npm install
 npm run build
 git config core.hooksPath .githooks
-node dist/cli.js status
+node dist/cli.js run weekly --dry-run
 ```
 
-`PRISMBRIEF_CONFIG` points to another config file; the default is `config.example.json` (sample mode). Config paths resolve against the repo root, not the working directory. Personal mode needs absolute paths outside the repo, and `prism_status` must report `percent` and a stack that matches the mode.
+Sample output: [docs/sample-brief.md](docs/sample-brief.md).
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `run weekly [--dry-run [--json]]` | Brief to `BRIEF_DIR` (dated file and `latest.md`), snapshot, then a push. A dry run prints the brief and the would-be push and writes nothing. |
+| `run daily [--dry-run]` | Watchdog checks; pushes only on failure, a repeated failure, or recovery. |
+| `catch-up` | Runs weekly when the last brief is more than 7 days old or there is none. |
+| `test-push` | Personal mode sends a real push; sample mode only logs it. |
+| `status` | Start-up checks, apps reachable, last runs, open failures. |
+
+`--config <path>` overrides `PRISMBRIEF_CONFIG`; the default is `config.example.json` (sample mode). Exit codes: 0 ok, 1 run failed, 2 config or guard refused to start.
+
+## Weekly brief
+
+Insider buys in your holdings with your look-through %, clusters, and what changed since the most recent earlier snapshot (movers, entries and exits with ranks, climbers, concentration, sector and region gaps), then data health. A fund-holdings warning (⚠) appears when the oldest fund holdings date is older than `weekly.fundHoldingsMaxDays` (default 120), unless FolioPrism already lists that fund as stale.
+
+A failed run (prism-mcp or an app down, or any error after the start-up guards) writes no brief, exits 1 and sends one high-priority push with the reason only, at most once a day. The next good run sends a recovery push.
+
+## Daily watchdog
+
+Checks: prism-mcp, each app reachable, detail level `percent`, prices stale (more than `watchdog.priceStaleBusinessDays` NYSE business days), SignalPrism polling (no good poll in `watchdog.pollStaleHours`, judged ET weekdays 07:00-22:30), parse errors rising, weekly brief older than 8 days, fund-holdings age.
+
+A failing check pushes when it starts and again after 24 hours (less one hour, so daily runs are not skipped). The fund-holdings check repeats every `watchdog.slowRepushDays` (default 7). All time maths uses `America/New_York`.
+
+## Config
+
+Config keys with defaults live in `src/config.ts`. Notable ones: `weekly.moverMinPp`, `weekly.driftMinPp`, `weekly.rankClimbMin` (5), `weekly.fundHoldingsMaxDays` (120), `watchdog.*`, `pushover.enabled` and `pushover.detail` (`counts` / `tickers` / `detail`, default `counts`).
+
+Personal mode needs absolute `briefDir`, `stateDir`, `prismMcp.configPath` and `prismMcp.command`, all outside the repo, and prism-mcp must report `percent` and a stack that matches the mode. Sample mode uses `./out/sample` and `./.state-sample`.
+
+## State and logs
+
+- State folder: snapshots (percentages and tickers only, last 12), `runs.json` (last runs, pushed failures, parse-error baseline) and `prismbrief.lock`. A lock is stale when its process is gone or it is over 2 hours old; clearing one is logged.
+- Logs: one file per day, kept 30 days, in `logDir` (personal default `~/.prismbrief/logs`, sample `./.state-sample/logs`). They hold run type, tool names, durations, check results and push status, never tool results, brief text or holdings. The same lines print to the console.
+
+## Pushover
+
+Create a Pushover application named PrismBrief and set `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY` as user-level environment variables. Tokens are never read from files or the command line. Pushes go out only in personal mode with `pushover.enabled`; sample mode and dry runs log the message instead. `counts` is the default because every brief line is about what you hold and Pushover is an outside service; if you raise the level, consider Pushover's end-to-end encryption. Failures are high priority, never emergency.
+
+## Task Scheduler
+
+```
+npm run build
+powershell -File scripts\register-tasks.ps1 -ConfigPath C:\path\outside\repo\prismbrief.json
+```
+
+Registers **PrismBrief Weekly** (Sunday 8:20 AM) and **PrismBrief Daily** (7:10 AM), run only while you are logged on, starting in the repo, and run as soon as possible after a missed start. It stores absolute paths for `node.exe`, `dist\cli.js` and the config, checks each exists, and puts no secrets on the command line. `-DryRun` prints what it would register. `scripts\unregister-tasks.ps1` removes both.
 
 ## Privacy
 
-Personal output stays outside the repo. A pre-push scan (`npm run privacy-scan`) blocks personal config, state, logs and secrets. The personal FolioPrism stack is on port 8430 and the personal SignalPrism stack on 8510; neither appears anywhere else in this repo. Pushover keys come only from `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY`.
+Personal output stays outside the repo. A pre-push scan (`npm run privacy-scan`) blocks personal config, state, logs and secrets. The personal FolioPrism stack is on port 8430 and the personal SignalPrism stack on 8510; neither appears anywhere else in this repo.
 
 ## Checks
 

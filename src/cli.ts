@@ -13,7 +13,7 @@ const COMMANDS = ["run", "catch-up", "test-push", "status"];
 async function main(): Promise<number> {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { "dry-run": { type: "boolean" }, json: { type: "boolean" } },
+    options: { "dry-run": { type: "boolean" }, json: { type: "boolean" }, config: { type: "string" } },
   });
   const [command, kind] = positionals;
   if (!command || !COMMANDS.includes(command)) {
@@ -21,7 +21,7 @@ async function main(): Promise<number> {
     return 2;
   }
   if (values.json && !values["dry-run"]) throw new ConfigError("--json requires --dry-run");
-  const config = loadConfig();
+  const config = loadConfig(values.config ? { ...process.env, PRISMBRIEF_CONFIG: values.config } : process.env);
   if (command === "status") return runStatus(config);
   if (command === "test-push") {
     const sent = await deliver(config, testPush(), { force: true });
