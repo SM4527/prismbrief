@@ -138,6 +138,11 @@ Keys and defaults live in `src/config.ts`. Unknown keys are refused. Minimal exa
 
 An optional local-model summary was designed but not built; the brief is fully deterministic.
 
+## Docs
+
+- [docs/sample-brief.md](docs/sample-brief.md) — full sample brief output
+- [CHANGELOG.md](CHANGELOG.md) — release notes
+
 ## Built with Claude Code
 
 PrismBrief was built with [Claude Code](https://claude.com/claude-code), one milestone at a time in plan mode, with tests, lint and a privacy scan at every step.
