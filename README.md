@@ -27,6 +27,26 @@ Sample output ([Markdown](docs/sample-brief.md), built from fixtures and the sam
 
 ![Sample brief](docs/sample-brief.png)
 
+## Run and stop
+
+PrismBrief is a CLI with no web UI, port, container or volume of its own; each run starts, does its work and exits. The stacks' URLs and compose files belong to FolioPrism and SignalPrism.
+
+| | Sample stack (default) | Personal stack (optional) |
+|---|---|---|
+| Data | Sample FolioPrism (`:8420`) and SignalPrism (`:8500`) through a sample prism-mcp config | Your own FolioPrism and SignalPrism stacks through your personal prism-mcp config |
+| Indicator | ![SAMPLE DATA](https://img.shields.io/badge/SAMPLE%20DATA-yellow) `SAMPLE` in the brief header | ![Personal](https://img.shields.io/badge/Personal-blue) `PERSONAL` in the brief header |
+| Config | `config.example.json`, `mode: "sample"` | A file outside the repo, `mode: "personal"`, set with `PRISMBRIEF_CONFIG` or `--config` |
+| Output and state | `./out/sample` and `./.state-sample` (gitignored) | `briefDir`, `stateDir` and `logDir` outside the repo |
+| Pushes | Logged only, never sent | Sent when `pushover.enabled` |
+| Scripts | None needed; run the CLI by hand | `scripts\register-tasks.ps1` and `scripts\unregister-tasks.ps1` |
+
+```
+node dist/cli.js run weekly --dry-run     # try it, writes and sends nothing
+node dist/cli.js run weekly               # one real run
+powershell -File scripts\register-tasks.ps1 -ConfigPath <config>   # schedule both tasks
+powershell -File scripts\unregister-tasks.ps1                      # stop: remove both tasks
+```
+
 ## Commands
 
 | Command | Does |
@@ -82,3 +102,11 @@ Personal output stays outside the repo. A pre-push scan (`npm run privacy-scan`)
 ## Checks
 
 `npm test`, `npm run lint`, `npm run build`.
+
+## Built with Claude Code
+
+PrismBrief was built with [Claude Code](https://claude.com/claude-code), working one milestone at a time in plan mode, with tests, lint and a privacy scan checked at every step.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
