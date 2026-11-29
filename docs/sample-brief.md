@@ -1,6 +1,6 @@
 > Sample brief rendered from test fixtures. The sample stacks had no insider buys this week, so the insider section comes from
 > the synthetic signals fixture (placeholder names and amounts); every other section comes from the sample stacks.
-> The previous week's snapshot is derived in the test (weights 10% lower, ranks shuffled), so the changes section is illustrative.
+> The previous week's snapshot is a hand-written fixture (tests/fixtures/previous-week.json), so the changes section is illustrative.
 
 # PrismBrief · week to Sun Nov 29
 

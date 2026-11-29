@@ -4,7 +4,7 @@ import { ConfigError, loadConfig } from "./config.ts";
 import { testPush } from "./notify/format.ts";
 import { deliver } from "./notify/pushover.ts";
 import { runCatchUp } from "./catchup.ts";
-import { runDaily } from "./daily.ts";
+import { runDailyTask } from "./scheduled.ts";
 import { runStatus } from "./status.ts";
 import { runWeekly } from "./weekly.ts";
 
@@ -29,7 +29,7 @@ async function main(): Promise<number> {
     return 0;
   }
   if (command === "catch-up") return runCatchUp(config);
-  if (command === "run" && kind === "daily") return runDaily(config, { dryRun: values["dry-run"] ?? false });
+  if (command === "run" && kind === "daily") return runDailyTask(config, { dryRun: values["dry-run"] ?? false });
   if (command === "run" && kind === "weekly") {
     return runWeekly(config, { dryRun: values["dry-run"] ?? false, json: values.json ?? false });
   }

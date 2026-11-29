@@ -2,7 +2,9 @@
 
 A scheduled local CLI that calls FolioPrism and SignalPrism through prism-mcp and writes a weekly Markdown brief, with a daily watchdog that pushes only when something breaks. Percent only: no dollar amounts of your portfolio anywhere.
 
-**Research tool, not investment advice.**
+## Disclaimer
+
+PrismBrief is a personal research tool, not investment advice. Every brief repeats this in its footer.
 
 Status: phase 1 (weekly brief, daily watchdog, Pushover, Task Scheduler scripts). The local-model summary and the public release come after a trial.
 
@@ -17,15 +19,17 @@ git config core.hooksPath .githooks
 node dist/cli.js run weekly --dry-run
 ```
 
-Sample output: [docs/sample-brief.md](docs/sample-brief.md).
+Sample output ([Markdown](docs/sample-brief.md), built from fixtures and the sample stacks only):
+
+![Sample brief](docs/sample-brief.png)
 
 ## Commands
 
 | Command | Does |
 |---|---|
 | `run weekly [--dry-run [--json]]` | Brief to `BRIEF_DIR` (dated file and `latest.md`), snapshot, then a push. A dry run prints the brief and the would-be push and writes nothing. |
-| `run daily [--dry-run]` | Watchdog checks; pushes only on failure, a repeated failure, or recovery. |
-| `catch-up` | Runs weekly when the last brief is more than 7 days old or there is none. |
+| `run daily [--dry-run]` | Watchdog checks, then catch-up (below); pushes only on failure, a repeated failure, or recovery. A dry run only checks. |
+| `catch-up` | Runs weekly when the last brief is more than 7 days old or there is none. `run daily` calls it after its checks, so a failed or missed Sunday brief is retried the next morning. |
 | `test-push` | Personal mode sends a real push; sample mode only logs it. |
 | `status` | Start-up checks, apps reachable, last runs, open failures. |
 
@@ -56,7 +60,7 @@ Personal mode needs absolute `briefDir`, `stateDir`, `prismMcp.configPath` and `
 
 ## Pushover
 
-Create a Pushover application named PrismBrief and set `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY` as user-level environment variables. Tokens are never read from files or the command line. Pushes go out only in personal mode with `pushover.enabled`; sample mode and dry runs log the message instead. `counts` is the default because every brief line is about what you hold and Pushover is an outside service; if you raise the level, consider Pushover's end-to-end encryption. Failures are high priority, never emergency.
+Create a Pushover application named PrismBrief and set `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY` as user-level environment variables. Tokens are never read from files or the command line. Pushes go out only in personal mode with `pushover.enabled`; sample mode and dry runs log the message instead. `counts` is the default because every brief line is about what you hold and Pushover is an outside service; if you raise the level, consider Pushover's end-to-end encryption. Failures are high priority, never emergency. Pushover is an outside service: with `tickers` or `detail`, tickers and your exposure percentages leave this machine.
 
 ## Task Scheduler
 
