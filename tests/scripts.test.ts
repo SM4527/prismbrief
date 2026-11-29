@@ -9,8 +9,8 @@ const cli = path.join(REPO_ROOT, "dist", "cli.js");
 const register = path.join(REPO_ROOT, "scripts", "register-tasks.ps1");
 const example = path.join(REPO_ROOT, "config.example.json");
 
-const dryRun = (configPath: string) =>
-  spawnSync("powershell", ["-NoProfile", "-File", register, "-ConfigPath", configPath, "-DryRun"], { encoding: "utf8" });
+const dryRun = (configPath: string, ...extra: string[]) =>
+  spawnSync("powershell", ["-NoProfile", "-File", register, "-ConfigPath", configPath, ...extra, "-DryRun"], { encoding: "utf8" });
 
 describe.skipIf(process.platform !== "win32")("register-tasks.ps1 -DryRun", () => {
   it("prints both tasks with absolute paths and the repo as start folder", () => {
@@ -26,6 +26,30 @@ describe.skipIf(process.platform !== "win32")("register-tasks.ps1 -DryRun", () =
   it("refuses a relative or missing config path", () => {
     expect(dryRun("config.example.json").status).not.toBe(0);
     expect(dryRun(path.join(REPO_ROOT, "no-such-config.json")).status).not.toBe(0);
+  });
+});
+
+describe.skipIf(process.platform !== "win32")("register-tasks.ps1 -EnvFile", () => {
+  const scratch = mkdtempSync(path.join(tmpdir(), "prismbrief-envfile-"));
+  const envFile = path.join(scratch, "tokens.env");
+  writeFileSync(envFile, "SECRET_MARKER=do-not-print\n");
+
+  it("starts node with --env-file before cli.js in both tasks and prints the path, not the contents", () => {
+    const result = dryRun(example, "-EnvFile", envFile);
+    expect(result.status).toBe(0);
+    const lines = result.stdout.split("\n").filter((line) => line.startsWith("Would register"));
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(line).toContain(`node.exe --env-file="${envFile}" "${path.join(REPO_ROOT, "dist", "cli.js")}"`);
+    expect(result.stdout + result.stderr).not.toContain("do-not-print");
+  });
+
+  it("is left out when not given", () => {
+    expect(dryRun(example).stdout).not.toContain("--env-file");
+  });
+
+  it("refuses a relative or missing env file", () => {
+    expect(dryRun(example, "-EnvFile", "tokens.env").status).not.toBe(0);
+    expect(dryRun(example, "-EnvFile", path.join(scratch, "missing.env")).status).not.toBe(0);
   });
 });
 

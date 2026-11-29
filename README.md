@@ -64,7 +64,7 @@ Personal mode needs absolute `briefDir`, `stateDir`, `prismMcp.configPath` and `
 
 ## Pushover
 
-Create a Pushover application named PrismBrief and set `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY` as user-level environment variables. Tokens are never read from files or the command line. Pushes go out only in personal mode with `pushover.enabled`; sample mode and dry runs log the message instead. `counts` is the default because every brief line is about what you hold and Pushover is an outside service; if you raise the level, consider Pushover's end-to-end encryption. Failures are high priority, never emergency. Pushover is an outside service: with `tickers` or `detail`, tickers and your exposure percentages leave this machine.
+Create a Pushover application named PrismBrief and set `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY` as user-level environment variables, or keep them in an env file outside the repo and pass `-EnvFile` when registering the tasks (below). Tokens are never read from files or the command line. Pushes go out only in personal mode with `pushover.enabled`; sample mode and dry runs log the message instead. `counts` is the default because every brief line is about what you hold and Pushover is an outside service; if you raise the level, consider Pushover's end-to-end encryption. Failures are high priority, never emergency. Pushover is an outside service: with `tickers` or `detail`, tickers and your exposure percentages leave this machine.
 
 ## Task Scheduler
 
@@ -73,7 +73,7 @@ npm run build
 powershell -File scripts\register-tasks.ps1 -ConfigPath C:\path\outside\repo\prismbrief.json
 ```
 
-Registers **PrismBrief Weekly** (Sunday 8:20 AM) and **PrismBrief Daily** (7:10 AM), run only while you are logged on, starting in the repo, and run as soon as possible after a missed start. It stores absolute paths for `node.exe`, `dist\cli.js` and the config, checks each exists, and puts no secrets on the command line. `-DryRun` prints what it would register. `scripts\unregister-tasks.ps1` removes both.
+Registers **PrismBrief Weekly** (Sunday 8:20 AM) and **PrismBrief Daily** (7:10 AM), run only while you are logged on, starting in the repo, and run as soon as possible after a missed start. It stores absolute paths for `node.exe`, `dist\cli.js` and the config, checks each exists, and puts no secrets on the command line. Optional `-EnvFile <absolute path>` starts node with `--env-file=<path>` in both tasks, as an alternative to user-level environment variables; the script only checks that the file exists and never reads or prints it. `-DryRun` prints what it would register. `scripts\unregister-tasks.ps1` removes both.
 
 ## Privacy
 
