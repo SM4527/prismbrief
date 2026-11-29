@@ -1,5 +1,9 @@
 # PrismBrief
 
+[![ci](https://img.shields.io/github/actions/workflow/status/SM4527/prismbrief/ci.yml?branch=main&label=ci&logo=github)](https://github.com/SM4527/prismbrief/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![release](https://img.shields.io/github/v/release/SM4527/prismbrief?color=orange)](https://github.com/SM4527/prismbrief/releases)
+
 A scheduled local CLI that calls FolioPrism and SignalPrism through prism-mcp and writes a weekly Markdown brief, with a daily watchdog that pushes only when something breaks. Percent only: no dollar amounts of your portfolio anywhere.
 
 ## Disclaimer
