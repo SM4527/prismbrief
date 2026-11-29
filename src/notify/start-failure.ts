@@ -31,7 +31,7 @@ export async function pushStartFailure(message: string, config: Config | undefin
   const marker = lastMarker();
   if (marker && marker.hash === hash(message) && now - marker.at < REPEAT_MS) return false;
   try {
-    await sendPush({ title: "PrismBrief couldn't start", message, priority: 1 }, env, env.PRISMBRIEF_PUSHOVER_URL);
+    await sendPush({ title: "PrismBrief couldn't start", message, priority: 1 }, env);
     const temp = `${markerPath()}.tmp`;
     writeFileSync(temp, JSON.stringify({ hash: hash(message), at: now }));
     renameSync(temp, markerPath());

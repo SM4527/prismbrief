@@ -124,3 +124,36 @@ describe("deliver", () => {
     expect(fake.received).toHaveLength(2);
   });
 });
+
+describe("Pushover URL safety", () => {
+  const push = testPush();
+
+  it("a test without an override cannot reach api.pushover.net", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    await expect(sendPush(push, env)).rejects.toThrow("real Pushover call in tests");
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
+  });
+
+  it("is set to a closed loopback port for every test by default", () => {
+    expect(process.env.PRISMBRIEF_PUSHOVER_URL).toBe("http://127.0.0.1:9/1/messages.json");
+  });
+
+  it("honours a loopback override", async () => {
+    const fake = await startFakePushover();
+    await sendPush(push, { ...env, PRISMBRIEF_PUSHOVER_URL: fake.url });
+    expect(fake.received).toHaveLength(1);
+    await fake.close();
+  });
+
+  it("ignores a non-loopback override with a warning, and does not fall back to the default", async () => {
+    const warn = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    await expect(sendPush(push, { ...env, PRISMBRIEF_PUSHOVER_URL: "https://example.com/1/messages.json" })).rejects.toThrow("ignored");
+    await expect(sendPush(push, { ...env, PRISMBRIEF_PUSHOVER_URL: "https://api.pushover.net/1/messages.json" })).rejects.toThrow("ignored");
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    warn.mockRestore();
+    fetchSpy.mockRestore();
+  });
+});

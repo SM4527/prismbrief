@@ -30,8 +30,26 @@ function tokens(env: NodeJS.ProcessEnv): { token: string; user: string } {
   return { token, user };
 }
 
-/** POST one message. Errors name the HTTP status only. */
-export async function sendPush(push: PushMessage, env: NodeJS.ProcessEnv = process.env, apiUrl: string = PUSHOVER_URL): Promise<void> {
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
+
+/**
+ * Where to POST: the default Pushover URL when `PRISMBRIEF_PUSHOVER_URL` is unset, else that value if its host is
+ * loopback (a test override). Any other value is warned about and refused; it never falls back to the default.
+ */
+function resolveApiUrl(env: NodeJS.ProcessEnv): string {
+  const override = env.PRISMBRIEF_PUSHOVER_URL;
+  if (override === undefined) return PUSHOVER_URL;
+  if (!URL.canParse(override) || !LOOPBACK_HOSTS.has(new URL(override).hostname)) {
+    const reason = "PRISMBRIEF_PUSHOVER_URL ignored: host must be 127.0.0.1, localhost or [::1]; push not sent";
+    console.error(reason);
+    throw new Error(reason);
+  }
+  return override;
+}
+
+/** POST one message. Errors name the HTTP status only. Tests (VITEST set) can never reach the real Pushover. */
+export async function sendPush(push: PushMessage, env: NodeJS.ProcessEnv = process.env, apiUrl: string = resolveApiUrl(env)): Promise<void> {
+  if (process.env.VITEST && new URL(apiUrl).hostname === new URL(PUSHOVER_URL).hostname) throw new Error("real Pushover call in tests");
   const { title, message, priority, url } = fit(push);
   const body = new URLSearchParams({ ...tokens(env), title, message, priority: String(priority), ...(url ? { url } : {}) });
   const response = await fetch(apiUrl, { method: "POST", body });
