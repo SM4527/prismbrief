@@ -130,6 +130,11 @@ describe("renderBrief", () => {
     expect(renderBrief(facts({ comparison: { ...comparison, sectorGaps: [] } }), { version: "v", driftMinPp: "0.75" })).toContain("≥ 0.75 pp");
   });
 
+  it("shows a tiny positive exposure as <0.1%", () => {
+    const text = render({ signals: [signal({ exposure: { state: "top50", pct: "0.04", viaFunds: [{ ticker: "VTI", pct: "0.04" }] } })] });
+    expect(text).toContain("<0.1% of portfolio · via VTI <0.1%");
+  });
+
   it("omits the Climbing line when nobody qualifies", () => {
     expect(render({ comparison: { ...comparison, climbers: [] } })).not.toContain("Climbing");
   });
@@ -137,7 +142,7 @@ describe("renderBrief", () => {
   it("shows public insider amounts and names the comparison date", () => {
     const text = render();
     expect(text).toContain("bought $180,000 on 2026-11-24");
-    expect(text).toContain("$1,234,567 total");
+    expect(text).toContain("$1.2M total");
     expect(text).toContain("changes since Sun Nov 22");
     expect(text).toContain("Entered top 25: NEW (#31 → #24)");
     expect(text).toContain("Left top 25: SLIP (#22 → #29)");

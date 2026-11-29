@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildHealth, fundHoldingsWarning } from "../src/facts/health.ts";
+import { buildHealth, coverageWarning, fundHoldingsWarning } from "../src/facts/health.ts";
 import { DataQualityResult } from "../src/mcp/schemas.ts";
 import { REPO_ROOT } from "../src/paths.ts";
 
@@ -35,12 +35,38 @@ describe("fundHoldingsWarning", () => {
 
 describe("buildHealth", () => {
   it("adds the fund age warning to the brief's warnings", () => {
-    const health = buildHealth(quality(), null, { maxDays: 120, todayEt: "2026-11-29" });
+    const health = buildHealth(quality(), null, { maxDays: 120, todayEt: "2026-11-29", minLookThroughPct: "60" });
     expect(health.warnings).toContain("Oldest fund holdings are 152 days old (VTI, 2026-06-30); limit is 120 days.");
   });
 
   it("has no age warning when the limit is higher", () => {
-    const health = buildHealth(quality(), null, { maxDays: 200, todayEt: "2026-11-29" });
+    const health = buildHealth(quality(), null, { maxDays: 200, todayEt: "2026-11-29", minLookThroughPct: "60" });
     expect(health.warnings.some((warning) => warning.includes("days old"))).toBe(false);
+  });
+});
+
+describe("coverageWarning", () => {
+  it("is silent at exactly the minimum and warns just below it", () => {
+    expect(coverageWarning(60, "60")).toBeNull();
+    expect(coverageWarning(60.0001, "60")).toBeNull();
+    expect(coverageWarning(59.99, "60")).toBe("Look-through coverage is 59.9%; below 60%");
+  });
+
+  it("shows the value rounded down, never as the limit itself", () => {
+    expect(coverageWarning(42.56, "60")).toBe("Look-through coverage is 42.5%; below 60%");
+  });
+
+  it("uses the configured minimum", () => {
+    expect(coverageWarning(89.3237, "90")).toBe("Look-through coverage is 89.3%; below 90%");
+    expect(coverageWarning(89.3237, "60")).toBeNull();
+  });
+});
+
+describe("buildHealth coverage", () => {
+  it("adds the coverage warning when below the minimum, and not otherwise", () => {
+    const low = buildHealth(quality({ lookThroughPct: 42.56 }), null, { maxDays: 999, todayEt: "2026-11-29", minLookThroughPct: "60" });
+    expect(low.warnings).toContain("Look-through coverage is 42.5%; below 60%");
+    const fine = buildHealth(quality(), null, { maxDays: 999, todayEt: "2026-11-29", minLookThroughPct: "60" });
+    expect(fine.warnings.some((w) => w.startsWith("Look-through"))).toBe(false);
   });
 });

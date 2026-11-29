@@ -73,7 +73,7 @@ A failing check pushes when it starts and again after 24 hours (less one hour, s
 
 ## Config
 
-Config keys with defaults live in `src/config.ts`. Notable ones: `weekly.moverMinPp`, `weekly.driftMinPp`, `weekly.rankClimbMin` (5), `weekly.fundHoldingsMaxDays` (120), `watchdog.*`, `pushover.enabled` and `pushover.detail` (`counts` / `tickers` / `detail`, default `counts`).
+Config keys with defaults live in `src/config.ts`. Notable ones: `weekly.moverMinPp`, `weekly.driftMinPp`, `weekly.rankClimbMin` (5), `weekly.fundHoldingsMaxDays` (120), `weekly.minLookThroughPct` ("60", warns when look-through coverage is below it), `watchdog.*`, `pushover.enabled` and `pushover.detail` (`counts` / `tickers` / `detail`, default `counts`).
 
 Personal mode needs absolute `briefDir`, `stateDir`, `prismMcp.configPath` and `prismMcp.command`, all outside the repo, and prism-mcp must report `percent` and a stack that matches the mode. Sample mode uses `./out/sample` and `./.state-sample`.
 

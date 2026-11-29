@@ -1,6 +1,7 @@
 import type { DataQualityResult, SignalPrismStatus } from "../mcp/schemas.ts";
 import type * as z from "zod";
 import { daysBetween } from "./dates.ts";
+import { Decimal } from "decimal.js";
 import { dec, str } from "./decimal.ts";
 import type { Health } from "./types.ts";
 
@@ -19,13 +20,21 @@ export function fundHoldingsWarning(quality: Quality, maxDays: number, todayEt: 
   return age > maxDays ? `Oldest fund holdings are ${age} days old (${oldest.ticker}, ${oldest.asOf}); limit is ${maxDays} days.` : null;
 }
 
+/** A warning when look-through coverage is below `min` (a decimal string). Shown rounded down so it never reads as the limit. */
+export function coverageWarning(coveragePct: number, min: string): string | null {
+  const coverage = dec(coveragePct);
+  if (coverage.gte(min)) return null;
+  return `Look-through coverage is ${coverage.toDecimalPlaces(1, Decimal.ROUND_DOWN).toFixed(1)}%; below ${min}%`;
+}
+
 /** Data health for the brief; `null` for an app that did not answer. Warnings are plain text. */
 export function buildHealth(
   quality: Quality | null,
   signal: SignalPrismStatus | null,
-  fundHoldings: { maxDays: number; todayEt: string },
+  limits: { maxDays: number; todayEt: string; minLookThroughPct: string },
 ): Health {
-  const fundAge = quality && fundHoldingsWarning(quality, fundHoldings.maxDays, fundHoldings.todayEt);
+  const fundAge = quality && fundHoldingsWarning(quality, limits.maxDays, limits.todayEt);
+  const coverage = quality && coverageWarning(quality.lookThroughPct, limits.minLookThroughPct);
   const warnings = [
     ...(quality
       ? [
@@ -34,6 +43,7 @@ export function buildHealth(
           ...list("Stale fund holdings", quality.staleFundHoldings.map((fund) => fund.ticker)),
           ...list("Funds without holdings data", quality.unavailableFunds),
           ...(fundAge ? [fundAge] : []),
+          ...(coverage ? [coverage] : []),
         ]
       : ["FolioPrism did not answer."]),
     ...(signal

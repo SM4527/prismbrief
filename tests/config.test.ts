@@ -35,6 +35,7 @@ describe("sample mode", () => {
     expect(config.weekly.moverMinPp).toBe("0.10");
     expect(config.weekly.rankClimbMin).toBe(5);
     expect(config.weekly.fundHoldingsMaxDays).toBe(120);
+    expect(config.weekly.minLookThroughPct).toBe("60");
     expect(config.pushover).toEqual({ enabled: false, detail: "counts" });
   });
 

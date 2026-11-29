@@ -27,6 +27,7 @@ const ConfigSchema = z.strictObject({
       driftMinPp: z.string().default("0.5"),
       rankClimbMin: z.number().int().default(5),
       fundHoldingsMaxDays: z.number().int().default(120),
+      minLookThroughPct: z.string().default("60"),
     })
     .default({
       signalDays: 7,
@@ -35,6 +36,7 @@ const ConfigSchema = z.strictObject({
       driftMinPp: "0.5",
       rankClimbMin: 5,
       fundHoldingsMaxDays: 120,
+      minLookThroughPct: "60",
     }),
   watchdog: z
     .strictObject({

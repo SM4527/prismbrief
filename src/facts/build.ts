@@ -115,6 +115,7 @@ export async function buildFacts(client: Client, config: Config, now: Date, prev
     health: buildHealth(folio?.quality ?? null, signal?.status ?? null, {
       maxDays: config.weekly.fundHoldingsMaxDays,
       todayEt: date,
+      minLookThroughPct: config.weekly.minLookThroughPct,
     }),
   };
   return { facts, snapshot };

@@ -8,6 +8,14 @@ describe("pct", () => {
     expect(pct("11.3047")).toBe("11.3%");
   });
 
+  it("shows a positive value that rounds to zero as <0.1%, and exactly zero as 0.0%", () => {
+    expect(pct("0.04")).toBe("<0.1%");
+    expect(pct("0.0001")).toBe("<0.1%");
+    expect(pct("0.05")).toBe("0.1%");
+    expect(pct("0")).toBe("0.0%");
+    expect(pct("0.00")).toBe("0.0%");
+  });
+
   it("treats 1.4 and 1.40 alike and pads whole numbers", () => {
     expect(pct("1.40")).toBe(pct("1.4"));
     expect(pct("10")).toBe("10.0%");
@@ -41,10 +49,26 @@ describe("ppShown", () => {
 });
 
 describe("usd", () => {
-  it("groups thousands without float maths", () => {
+  it("rounds to whole dollars, half up, with thousands separators", () => {
+    expect(usd("345638.35")).toBe("$345,638");
+    expect(usd("345638.5")).toBe("$345,639");
     expect(usd("180000")).toBe("$180,000");
-    expect(usd("1234567.5")).toBe("$1,234,567.5");
     expect(usd("999")).toBe("$999");
+    expect(usd("0")).toBe("$0");
+    expect(usd("999999.4")).toBe("$999,999");
+  });
+
+  it("is compact with one decimal from $1,000,000 up", () => {
+    expect(usd("16327910.928")).toBe("$16.3M");
+    expect(usd("1234567.5")).toBe("$1.2M");
+    expect(usd("1000000")).toBe("$1.0M");
+    expect(usd("1500000000")).toBe("$1.5B");
+  });
+
+  it("rounds up across a unit boundary", () => {
+    expect(usd("999999.6")).toBe("$1.0M");
+    expect(usd("999950000")).toBe("$1.0B");
+    expect(usd("999949999")).toBe("$999.9M");
   });
 });
 

@@ -6,8 +6,12 @@ const MARKDOWN_SPECIAL = /[|*_`[\]<>]/g;
 /** One decimal, half up, so 1.45 shows as 1.5. Rendering only; facts keep full precision. */
 const one = (value: Decimal): string => value.toDecimalPlaces(1, Decimal.ROUND_HALF_UP).toFixed(1);
 
-/** "1.4%" */
-export const pct = (value: string): string => `${one(dec(value))}%`;
+/** "1.4%". A value above zero that would round to 0.0 shows as "<0.1%"; exactly zero stays "0.0%". */
+export function pct(value: string): string {
+  const number = dec(value);
+  const text = one(number);
+  return number.gt(0) && text === "0.0" ? "<0.1%" : `${text}%`;
+}
 
 /** "+0.3 pp" or "−0.3 pp"; a change that rounds to zero has no sign. */
 export function pp(value: string): string {
@@ -25,11 +29,19 @@ export function ppShown(previous: string, current: string): string {
   return pp(rounded(current).minus(rounded(previous)).toFixed());
 }
 
-/** A public Form 4 amount with thousands separators, as a string so large values stay exact. */
+const MILLION = new Decimal(1_000_000);
+const BILLION = new Decimal(1_000_000_000);
+
+/**
+ * A public Form 4 amount in whole dollars, half up. From $1,000,000 up it is compact with one decimal
+ * ("$16.3M", "$1.2B"); below that it has thousands separators ("$345,638"). Decimal maths throughout.
+ */
 export function usd(value: string): string {
-  const [whole = "", fraction] = dec(value).toFixed().split(".");
-  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return `$${grouped}${fraction ? `.${fraction}` : ""}`;
+  const whole = dec(value).toDecimalPlaces(0, Decimal.ROUND_HALF_UP);
+  if (whole.lt(MILLION)) return `$${whole.toFixed().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
+  const millions = whole.div(MILLION).toDecimalPlaces(1, Decimal.ROUND_HALF_UP);
+  if (millions.lt(1000)) return `$${millions.toFixed(1)}M`;
+  return `$${whole.div(BILLION).toDecimalPlaces(1, Decimal.ROUND_HALF_UP).toFixed(1)}B`;
 }
 
 const DAY_LABEL = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
