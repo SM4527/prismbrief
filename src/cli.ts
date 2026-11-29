@@ -2,20 +2,26 @@
 import { parseArgs } from "node:util";
 import { ConfigError, loadConfig } from "./config.ts";
 import { runStatus } from "./status.ts";
-import { runWeeklyDryRun } from "./weekly.ts";
+import { runWeekly } from "./weekly.ts";
 
 const COMMANDS = ["run", "catch-up", "test-push", "status"];
 
 async function main(): Promise<number> {
-  const { positionals, values } = parseArgs({ allowPositionals: true, options: { "dry-run": { type: "boolean" } } });
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: { "dry-run": { type: "boolean" }, json: { type: "boolean" } },
+  });
   const [command, kind] = positionals;
   if (!command || !COMMANDS.includes(command)) {
     console.error(`Usage: prismbrief <${COMMANDS.join("|")}>`);
     return 2;
   }
+  if (values.json && !values["dry-run"]) throw new ConfigError("--json requires --dry-run");
   const config = loadConfig();
   if (command === "status") return runStatus(config);
-  if (command === "run" && kind === "weekly" && values["dry-run"]) return runWeeklyDryRun(config);
+  if (command === "run" && kind === "weekly") {
+    return runWeekly(config, { dryRun: values["dry-run"] ?? false, json: values.json ?? false });
+  }
   console.error(`${command}: not implemented yet`);
   return 1;
 }

@@ -1,13 +1,22 @@
 {
   "as_of": "2026-11-29 13:15 ET",
-  "filters": { "days": 7, "min_score": 0, "role": null, "held_only": true, "watched_only": true, "include_plan": false },
+  "filters": {
+    "days": 7,
+    "min_score": 0,
+    "role": null,
+    "held_only": true,
+    "watched_only": true,
+    "include_plan": false
+  },
   "count": 2,
   "truncated": false,
   "signals": [
     {
       "ticker": "AAPL",
       "company": "APPLE INC",
-      "insiders": ["Doe Jane"],
+      "insiders": [
+        "Example Insider A (synthetic)"
+      ],
       "role": "DIRECTOR",
       "title_raw": "Director",
       "shares": "1000",
@@ -18,17 +27,36 @@
       "txn_date": "2026-11-24",
       "filed_at": "2026-11-25",
       "form_type": "4",
-      "score": 62,
-      "score_parts": [{ "label": "Director buy", "points": 62 }],
+      "score": 4,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        },
+        {
+          "label": "$100K+",
+          "points": 1
+        },
+        {
+          "label": "Stake +10%",
+          "points": 1
+        },
+        {
+          "label": "Held directly",
+          "points": 1
+        }
+      ],
       "badges": [],
       "rule_match": true,
       "held_via": "direct",
       "sec_url": "https://www.sec.gov/Archives/example-1"
     },
     {
-      "ticker": "VTI",
-      "company": "EXAMPLE HOLDINGS INC",
-      "insiders": ["Roe Richard", "Poe Pat"],
+      "ticker": "ZETA",
+      "company": "Zeta Tools Corp (synthetic)",
+      "insiders": [
+        "Example Insider B"
+      ],
       "role": "CEO",
       "title_raw": "Chief Executive Officer",
       "shares": "5000",
@@ -39,9 +67,20 @@
       "txn_date": "2026-11-23",
       "filed_at": "2026-11-25",
       "form_type": "4",
-      "score": 80,
-      "score_parts": [{ "label": "New position", "points": 80 }],
-      "badges": ["new position"],
+      "score": 5,
+      "score_parts": [
+        {
+          "label": "CEO",
+          "points": 3
+        },
+        {
+          "label": "New position",
+          "points": 2
+        }
+      ],
+      "badges": [
+        "new position"
+      ],
       "rule_match": true,
       "held_via": "funds",
       "sec_url": "https://www.sec.gov/Archives/example-2"

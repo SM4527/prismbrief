@@ -40,7 +40,7 @@ describe("buildFacts", () => {
 
   it("joins signals with exposure, highest score first", async () => {
     const { facts } = await build(["--scenario", "signals"]);
-    expect(facts.signals?.map((s) => [s.ticker, s.score])).toEqual([["VTI", 80], ["AAPL", 62]]);
+    expect(facts.signals?.map((s) => [s.ticker, s.score])).toEqual([["ZETA", 5], ["AAPL", 4]]);
     expect(facts.signals?.[0]?.exposure).toEqual({ state: "below-top50" });
     expect(facts.signals?.[1]?.exposure).toMatchObject({ state: "top50", pct: "11.3047" });
   });
