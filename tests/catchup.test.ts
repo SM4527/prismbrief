@@ -32,7 +32,7 @@ function setup(lastWeekly: string | null) {
   const send = async (push: PushMessage) => (sent.push(push), true);
   const ready = writeRuns(config.stateDir, { ...emptyRuns(), lastWeekly: lastWeekly ? { at: "x", date: lastWeekly } : null });
   const briefs = () => (existsSync(config.briefDir) ? readdirSync(config.briefDir).filter((name) => name.endsWith("-weekly.md")) : []);
-  const down = { ...config, prismMcp: { ...config.prismMcp, args: ["tests/fakes/does-not-exist.ts"] } };
+  const down = { ...config, prismMcp: { ...config.prismMcp, args: ["-e", "process.exit(1)", "--"] } };
   return { config, down, sent, send, ready, briefs };
 }
 

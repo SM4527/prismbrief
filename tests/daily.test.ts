@@ -76,7 +76,7 @@ describe("runDaily with the fake prism-mcp", () => {
   it("pushes a prism-mcp failure once and its recovery once", async () => {
     const down = parseConfig({
       ...configWith(),
-      prismMcp: { command: process.execPath, args: ["tests/fakes/does-not-exist.ts"], configPath: path.join(root, "prism-mcp.json") },
+      prismMcp: { command: process.execPath, args: ["-e", "process.exit(1)", "--"], configPath: path.join(root, "prism-mcp.json") },
     });
     const { sent, send } = recorder();
     await runDaily(down, { dryRun: false }, SUNDAY, send);

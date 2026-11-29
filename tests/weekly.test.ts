@@ -108,7 +108,7 @@ describe("runWeekly failures", () => {
     const config = tempConfig();
     vi.spyOn(console, "log").mockImplementation(() => {});
     const { sent, send } = recorder();
-    const down = { ...config, prismMcp: { ...config.prismMcp, args: ["tests/fakes/does-not-exist.ts"] } };
+    const down = { ...config, prismMcp: { ...config.prismMcp, args: ["-e", "process.exit(1)", "--"] } };
     expect(await runWeekly(down, options, NOW, send)).toBe(1);
     expect(await runWeekly(down, options, hoursAfter(1), send)).toBe(1);
     expect(sent).toEqual([{ title: "PrismBrief watchdog", message: "PrismBrief weekly failed: prism-mcp is not starting or answering", priority: 1 }]);
