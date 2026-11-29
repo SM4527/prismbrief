@@ -19,7 +19,9 @@ function exposureText(exposure: Exposure, ticker: string | null): string {
     case "below-top50":
       return "held, below top 50";
     case "not-held":
-      return "not held";
+      // Assumes SignalPrism v1 watch-list scope: every signal and cluster comes from holdings plus the manual
+      // watchlist, so a stock you do not hold is on your watchlist. Revisit if SignalPrism adds market-wide discovery.
+      return "not held · on your watchlist";
     case "not-looked-up":
       return "exposure not looked up";
   }

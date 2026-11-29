@@ -172,7 +172,7 @@ describe("renderBrief", () => {
     const states = [{ state: "below-top50" }, { state: "not-held" }, { state: "not-looked-up" }] as const;
     const text = render({ signals: states.map((exposure) => signal({ exposure })) });
     expect(text).toContain("held, below top 50");
-    expect(text).toContain("not held");
+    expect(text).toContain("Your exposure: not held · on your watchlist");
     expect(text).toContain("exposure not looked up");
   });
 

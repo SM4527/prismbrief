@@ -61,7 +61,9 @@ powershell -File scripts\unregister-tasks.ps1                      # stop: remov
 
 ## Weekly brief
 
-Insider buys in your holdings with your look-through %, clusters, and what changed since the most recent earlier snapshot (movers, entries and exits with ranks, climbers, concentration, sector and region gaps), then data health. A fund-holdings warning (⚠) appears when the oldest fund holdings date is older than `weekly.fundHoldingsMaxDays` (default 120), unless FolioPrism already lists that fund as stale.
+Insider buys in your holdings with your look-through %, clusters, and what changed since the most recent earlier snapshot (movers, entries and exits with ranks, climbers, concentration, sector and region gaps), then data health. A stock you do not hold shows as "not held · on your watchlist". This assumes SignalPrism v1 watch-list scope; revisit if SignalPrism adds market-wide discovery.
+
+A fund-holdings warning (⚠) appears when the oldest fund holdings date is older than `weekly.fundHoldingsMaxDays` (default 120), unless FolioPrism already lists that fund as stale.
 
 A failed run (prism-mcp or an app down, or any error after the start-up guards) writes no brief, exits 1 and sends one high-priority push with the reason only, at most once a day. The next good run sends a recovery push.
 

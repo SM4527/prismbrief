@@ -18,7 +18,7 @@
 ## Clusters (last 30 days)
 
 - **ACMR** ACME ROBOTICS CORP · 3 insiders · $86,650 total · 2026-11-02 to 2026-11-16
-  Your exposure: not held
+  Your exposure: not held · on your watchlist
 
 ## How your exposure moved: changes since Sun Nov 22
 
