@@ -1,0 +1,14 @@
+{
+  "mode": "sample",
+  "prismMcp": {
+    "command": "node",
+    "args": ["../prism-mcp/dist/index.js"],
+    "configPath": "./tests/fixtures/prism-mcp.sample.json"
+  },
+  "briefDir": "./out/sample",
+  "stateDir": "./.state-sample",
+  "weekly": { "signalDays": 7, "clusterDays": 30, "moverMinPp": "0.10", "driftMinPp": "0.5" },
+  "watchdog": { "priceStaleBusinessDays": 2, "pollStaleHours": 6 },
+  "pushover": { "enabled": false, "detail": "counts" },
+  "narrator": { "enabled": false, "baseUrl": "http://127.0.0.1:1234/v1", "model": "qwen3-4b", "timeoutMs": 300000, "maxItemsPerSection": 5 }
+}

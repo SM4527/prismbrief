@@ -1,0 +1,10 @@
+.notes/
+dist/
+node_modules/
+out/
+.state*
+logs/
+.env*
+!.env.example
+config.local.json
+*.tsbuildinfo

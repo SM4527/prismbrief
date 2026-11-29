@@ -1,0 +1,7 @@
+{
+  "detail": "percent",
+  "apps": {
+    "folioprism": { "baseUrl": "http://127.0.0.1:8420" },
+    "signalprism": { "enabled": true, "baseUrl": "http://127.0.0.1:8500" }
+  }
+}
