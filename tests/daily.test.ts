@@ -6,11 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConfigError, parseConfig } from "../src/config.ts";
 import { runDaily } from "../src/daily.ts";
 import type { PushMessage } from "../src/notify/pushover.ts";
-import { readRuns } from "../src/state/runs.ts";
+import { emptyRuns, readRuns, writeRuns } from "../src/state/runs.ts";
 
 let root: string;
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), "prismbrief-daily-"));
+  // A weekly brief written on the tests' Sunday, so the weekly check passes unless a test says otherwise.
+  await writeRuns(path.join(root, "state"), { ...emptyRuns(), lastWeekly: { at: "x", date: "2026-11-29" } });
   vi.spyOn(console, "log").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -106,6 +108,7 @@ describe("runDaily with the fake prism-mcp", () => {
   });
 
   it("a dry run records nothing and releases the lock", async () => {
+    await rm(path.join(root, "state", "runs.json"));
     await runDaily(configWith(), { dryRun: true }, SUNDAY, recorder().send);
     expect(existsSync(path.join(root, "state", "runs.json"))).toBe(false);
     expect(existsSync(path.join(root, "state", "prismbrief.lock"))).toBe(false);

@@ -29,7 +29,9 @@ function observed(overrides: Partial<Observation> = {}, quality: object = {}, si
   };
 }
 
-const run = (obs: Observation, now: Date, runs: Runs = emptyRuns()) => evaluate(obs, runs, config, now);
+/** A weekly brief written on the fixtures' Sunday, so the weekly check passes unless a test says otherwise. */
+const CURRENT: Runs = { ...emptyRuns(), lastWeekly: { at: "x", date: "2026-11-29" } };
+const run = (obs: Observation, now: Date, runs: Runs = CURRENT) => evaluate(obs, runs, config, now);
 const find = (results: CheckResult[], id: string) => results.find((r) => r.id === id);
 const FRESH_FUNDS = { oldestFundHoldings: { ticker: "VTI", asOf: "2026-11-01" } };
 
@@ -40,9 +42,10 @@ describe("evaluate", () => {
     expect(find(results, "signalprism-polling")).toBeUndefined();
   });
 
-  it("reports only prism-mcp when it is down", () => {
+  it("reports only prism-mcp and the weekly check when prism-mcp is down", () => {
     const results = run({ mcpUp: false, status: null, signal: null, quality: null }, SUNDAY);
-    expect(results).toEqual([{ id: "prism-mcp", ok: false, text: "prism-mcp is not starting or answering", slow: false }]);
+    expect(results.map((r) => r.id)).toEqual(["prism-mcp", "weekly-brief-missing"]);
+    expect(results[0]).toEqual({ id: "prism-mcp", ok: false, text: "prism-mcp is not starting or answering", slow: false });
   });
 
   it("fails an app that is not reachable and skips a disabled one", () => {
@@ -132,17 +135,23 @@ describe("parse errors", () => {
   });
 });
 
-describe("weekly brief missing", () => {
-  const weekly = (date: string | null) =>
-    find(run(observed({}, FRESH_FUNDS), SUNDAY, { ...emptyRuns(), lastWeekly: date ? { at: "x", date } : null }), "weekly-brief-missing");
+describe("weekly brief missing (the due rule)", () => {
+  const weekly = (lastDate: string | null, now: Date) =>
+    find(run(observed({}, FRESH_FUNDS), now, { ...emptyRuns(), lastWeekly: lastDate ? { at: "x", date: lastDate } : null }), "weekly-brief-missing");
+  const MONDAY = new Date("2026-11-30T18:00:00Z");
 
-  it("allows 8 days and fails the ninth", () => {
-    expect(weekly("2026-11-21")?.ok).toBe(true);
-    expect(weekly("2026-11-20")).toMatchObject({ ok: false, text: "Last weekly brief is 9 days old" });
+  it("passes once a brief exists since the most recent Sunday, Sunday included", () => {
+    expect(weekly("2026-11-29", SUNDAY)?.ok).toBe(true);
+    expect(weekly("2026-11-30", new Date("2026-12-01T18:00:00Z"))?.ok).toBe(true);
   });
 
-  it("is not judged before the first brief", () => {
-    expect(weekly(null)).toBeUndefined();
+  it("fails while one is due: on Sunday before it is written, and on Monday after a failed Sunday", () => {
+    expect(weekly("2026-11-22", SUNDAY)).toMatchObject({ ok: false, text: "Weekly brief is due: none since 2026-11-29" });
+    expect(weekly("2026-11-22", MONDAY)?.ok).toBe(false);
+  });
+
+  it("fails when there has never been a brief", () => {
+    expect(weekly(null, SUNDAY)?.ok).toBe(false);
   });
 });
 

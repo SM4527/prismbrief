@@ -4,11 +4,11 @@ import { runDaily, type DailyOptions } from "./daily.ts";
 import type { Send } from "./notify/pushover.ts";
 
 /**
- * The daily task: watchdog checks first, then catch-up, so a failed or missed weekly brief is retried the next
- * morning. A dry run only checks. The exit code is the larger of the two.
+ * The one scheduled task. A due weekly brief is caught up first (a missed or failed Sunday is retried the next
+ * morning), then the watchdog checks run, so "brief missing" is judged after the retry. A dry run only checks.
+ * The exit code is the larger of the two.
  */
 export async function runDailyTask(config: Config, options: DailyOptions, now: Date = new Date(), send?: Send): Promise<number> {
-  const watchdog = await runDaily(config, options, now, send);
-  if (options.dryRun) return watchdog;
-  return Math.max(watchdog, await runCatchUp(config, now, send));
+  const catchUp = options.dryRun ? 0 : await runCatchUp(config, now, send);
+  return Math.max(catchUp, await runDaily(config, options, now, send));
 }

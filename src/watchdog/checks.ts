@@ -1,13 +1,12 @@
 import type * as z from "zod";
 import type { Config } from "../config.ts";
 import { businessDaysBetween, isWeekday } from "../facts/business-days.ts";
-import { daysBetween, etDate, etMinutes } from "../facts/dates.ts";
+import { etDate, etMinutes, latestSunday, weeklyDue } from "../facts/dates.ts";
 import { fundHoldingsWarning } from "../facts/health.ts";
 import type { DataQualityResult, PrismStatus, SignalPrismStatus } from "../mcp/schemas.ts";
 import type { Runs } from "../state/runs.ts";
 
 const POLL_WINDOW = { from: 7 * 60, to: 22 * 60 + 30 };
-const WEEKLY_MAX_DAYS = 8;
 const HOUR_MS = 3_600_000;
 
 /** One watchdog check. `text` describes the failure, or the recovery when `ok`. Never contains portfolio data. */
@@ -70,10 +69,11 @@ function parseCheck(signal: SignalPrismStatus, baseline: number | null): CheckRe
   return [check("parse-errors", !rose, `SignalPrism parse errors rose from ${baseline} to ${total}`, "SignalPrism parse errors steady again")];
 }
 
-function weeklyCheck(runs: Runs, now: Date): CheckResult[] {
-  if (!runs.lastWeekly) return [];
-  const age = daysBetween(runs.lastWeekly.date, etDate(now));
-  return [check("weekly-brief-missing", age <= WEEKLY_MAX_DAYS, `Last weekly brief is ${age} days old`, "Weekly brief is current again")];
+/** Fails while the weekly brief is due: none since the most recent Sunday 00:00 ET. */
+function weeklyCheck(runs: Runs, now: Date): CheckResult {
+  const today = etDate(now);
+  const due = weeklyDue(runs.lastWeekly?.date ?? null, today);
+  return check("weekly-brief-missing", !due, `Weekly brief is due: none since ${latestSunday(today)}`, "Weekly brief is current again");
 }
 
 /**
@@ -83,7 +83,7 @@ function weeklyCheck(runs: Runs, now: Date): CheckResult[] {
 export function evaluate(observed: Observation, runs: Runs, config: Config, now: Date): CheckResult[] {
   const mcp = check("prism-mcp", observed.mcpUp, "prism-mcp is not starting or answering", "prism-mcp is answering again");
   const { status, signal, quality } = observed;
-  if (!observed.mcpUp || !status) return [mcp, ...weeklyCheck(runs, now)];
+  if (!observed.mcpUp || !status) return [mcp, weeklyCheck(runs, now)];
   const { watchdog, weekly } = config;
   return [
     mcp,
@@ -91,7 +91,7 @@ export function evaluate(observed: Observation, runs: Runs, config: Config, now:
     ...appChecks(status),
     ...(quality ? [priceCheck(quality, now, watchdog.priceStaleBusinessDays)] : []),
     ...(signal ? [...pollCheck(signal, now, watchdog.pollStaleHours), ...parseCheck(signal, runs.lastParseErrorCount)] : []),
-    ...weeklyCheck(runs, now),
+    weeklyCheck(runs, now),
     ...(quality ? [fundCheck(quality, weekly.fundHoldingsMaxDays, etDate(now))] : []),
   ];
 }

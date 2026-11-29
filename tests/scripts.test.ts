@@ -13,12 +13,14 @@ const dryRun = (configPath: string, ...extra: string[]) =>
   spawnSync("powershell", ["-NoProfile", "-File", register, "-ConfigPath", configPath, ...extra, "-DryRun"], { encoding: "utf8" });
 
 describe.skipIf(process.platform !== "win32")("register-tasks.ps1 -DryRun", () => {
-  it("prints both tasks with absolute paths and the repo as start folder", () => {
+  it("registers only the daily task, with absolute paths and the repo as start folder", () => {
     const result = dryRun(example);
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("Would register 'PrismBrief Weekly'");
     expect(result.stdout).toContain("Would register 'PrismBrief Daily'");
-    expect(result.stdout).toContain(`"${path.join(REPO_ROOT, "dist", "cli.js")}" run weekly --config "${example}"`);
+    expect(result.stdout).not.toContain("Would register 'PrismBrief Weekly'");
+    expect(result.stdout).not.toContain("run weekly");
+    expect(result.stdout).toMatch(/(Would remove the old|No old) 'PrismBrief Weekly' task/);
+    expect(result.stdout).toContain(`"${path.join(REPO_ROOT, "dist", "cli.js")}" run daily --config "${example}"`);
     expect(result.stdout).toContain(`(start in ${path.resolve(REPO_ROOT)})`);
     expect(result.stdout).toContain("node.exe");
   });
@@ -34,11 +36,11 @@ describe.skipIf(process.platform !== "win32")("register-tasks.ps1 -EnvFile", () 
   const envFile = path.join(scratch, "tokens.env");
   writeFileSync(envFile, "SECRET_MARKER=do-not-print\n");
 
-  it("starts node with --env-file before cli.js in both tasks and prints the path, not the contents", () => {
+  it("starts node with --env-file before cli.js in the task and prints the path, not the contents", () => {
     const result = dryRun(example, "-EnvFile", envFile);
     expect(result.status).toBe(0);
     const lines = result.stdout.split("\n").filter((line) => line.startsWith("Would register"));
-    expect(lines).toHaveLength(2);
+    expect(lines).toHaveLength(1);
     for (const line of lines) expect(line).toContain(`node.exe --env-file="${envFile}" "${path.join(REPO_ROOT, "dist", "cli.js")}"`);
     expect(result.stdout + result.stderr).not.toContain("do-not-print");
   });

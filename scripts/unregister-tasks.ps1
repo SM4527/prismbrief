@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Removes the PrismBrief Weekly and Daily tasks from Windows Task Scheduler.
+  Removes the PrismBrief Daily task, and the old PrismBrief Weekly task if present, from Windows Task Scheduler.
 #>
 $ErrorActionPreference = "Stop"
 

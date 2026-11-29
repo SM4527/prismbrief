@@ -43,17 +43,17 @@ PrismBrief is a CLI with no web UI, port, container or volume of its own; each r
 ```
 node dist/cli.js run weekly --dry-run     # try it, writes and sends nothing
 node dist/cli.js run weekly               # one real run
-powershell -File scripts\register-tasks.ps1 -ConfigPath <config>   # schedule both tasks
-powershell -File scripts\unregister-tasks.ps1                      # stop: remove both tasks
+powershell -File scripts\register-tasks.ps1 -ConfigPath <config>   # schedule the one daily task
+powershell -File scripts\unregister-tasks.ps1                      # stop: remove it
 ```
 
 ## Commands
 
 | Command | Does |
 |---|---|
-| `run weekly [--dry-run [--json]]` | Brief to `BRIEF_DIR` (dated file and `latest.md`), snapshot, then a push. A dry run prints the brief and the would-be push and writes nothing. |
-| `run daily [--dry-run]` | Watchdog checks, then catch-up (below); pushes only on failure, a repeated failure, or recovery. A dry run only checks. |
-| `catch-up` | Runs weekly when the last brief is more than 7 days old or there is none. `run daily` calls it after its checks, so a failed or missed Sunday brief is retried the next morning. |
+| `run daily [--dry-run]` | The one scheduled command: writes the weekly brief if it is due (catch-up, below), then runs the watchdog checks; pushes only on failure, a repeated failure, or recovery. A dry run only checks. |
+| `run weekly [--dry-run [--json]]` | Manual: writes the brief now to `BRIEF_DIR` (dated file and `latest.md`), saves the snapshot, then pushes. A dry run prints the brief and the would-be push and writes nothing. |
+| `catch-up` | Runs weekly only if it is due: no brief since the most recent Sunday 00:00 ET (Sunday included). `run daily` calls it first. |
 | `test-push` | Personal mode sends a real push; sample mode only logs it. |
 | `status` | Start-up checks, apps reachable, last runs, open failures. |
 
@@ -65,11 +65,13 @@ Insider buys in your holdings with your look-through %, clusters, and what chang
 
 A fund-holdings warning (⚠) appears when the oldest fund holdings date is older than `weekly.fundHoldingsMaxDays` (default 120), unless FolioPrism already lists that fund as stale.
 
+**When it is due:** a brief is due when none exists since the most recent Sunday 00:00 ET, Sunday itself included. The daily task checks this every morning, so a missed or failed Sunday is caught up on the next daily run and the cycle stays on Sundays. After a good Monday catch-up nothing more is written until the next Sunday.
+
 A failed run (prism-mcp or an app down, or any error after the start-up guards) writes no brief, exits 1 and sends one high-priority push with the reason only, at most once a day. The next good run sends a recovery push.
 
 ## Daily watchdog
 
-Checks: prism-mcp, each app reachable, detail level `percent`, prices stale (more than `watchdog.priceStaleBusinessDays` NYSE business days), SignalPrism polling (no good poll in `watchdog.pollStaleHours`, judged ET weekdays 07:00-22:30), parse errors rising, weekly brief older than 8 days, fund-holdings age.
+Checks: prism-mcp, each app reachable, detail level `percent`, prices stale (more than `watchdog.priceStaleBusinessDays` NYSE business days), SignalPrism polling (no good poll in `watchdog.pollStaleHours`, judged ET weekdays 07:00-22:30), parse errors rising, weekly brief due (the same rule as above, judged after the catch-up attempt so a normal Sunday never alerts), fund-holdings age.
 
 A failing check pushes when it starts and again after 24 hours (less one hour, so daily runs are not skipped). The fund-holdings check repeats every `watchdog.slowRepushDays` (default 7). All time maths uses `America/New_York`.
 
@@ -95,7 +97,7 @@ npm run build
 powershell -File scripts\register-tasks.ps1 -ConfigPath C:\path\outside\repo\prismbrief.json
 ```
 
-Registers **PrismBrief Weekly** (Sunday 8:20 AM) and **PrismBrief Daily** (7:10 AM), run only while you are logged on, starting in the repo, and run as soon as possible after a missed start. It stores absolute paths for `node.exe`, `dist\cli.js` and the config, checks each exists, and puts no secrets on the command line. Optional `-EnvFile <absolute path>` starts node with `--env-file=<path>` in both tasks, as an alternative to user-level environment variables; the script only checks that the file exists and never reads or prints it. `-DryRun` prints what it would register. `scripts\unregister-tasks.ps1` removes both.
+Registers one task, **PrismBrief Daily** (7:10 AM), run only while you are logged on, starting in the repo, and run as soon as possible after a missed start. It runs `run daily`, which writes the weekly brief when it is due, so there is no separate weekly task; an existing **PrismBrief Weekly** task is removed. The script stores absolute paths for `node.exe`, `dist\cli.js` and the config, checks each exists, and puts no secrets on the command line. Optional `-EnvFile <absolute path>` starts node with `--env-file=<path>`, as an alternative to user-level environment variables; the script only checks that the file exists and never reads or prints it. `-DryRun` prints what it would register or remove. `scripts\unregister-tasks.ps1` removes both task names.
 
 ## Privacy
 
