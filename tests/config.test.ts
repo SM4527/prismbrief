@@ -64,15 +64,8 @@ describe("personal mode", () => {
 });
 
 describe("other guards", () => {
-  it("refuses a narrator host that is not loopback, even when disabled", () => {
-    const narrator = { enabled: false, baseUrl: "http://192.168.1.5:1234/v1" };
-    expect(refused({ ...sample, narrator })).toThrow(/narrator.baseUrl/);
-  });
-
-  it("accepts the three loopback hosts", () => {
-    for (const host of ["127.0.0.1", "localhost", "[::1]"]) {
-      expect(parseConfig({ ...sample, narrator: { baseUrl: `http://${host}:1234/v1` } }, repo).narrator.baseUrl).toContain(host);
-    }
+  it("refuses the removed narrator key", () => {
+    expect(refused({ ...sample, narrator: { enabled: false } })).toThrow(ConfigError);
   });
 
   it("refuses Pushover secrets in the config file", () => {

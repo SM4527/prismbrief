@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0
+
+First release. The brief is fully deterministic; no model is involved.
+
+- Milestone 0: repo skeleton, config with guards (sample and personal modes, paths outside the repo, no secrets in config), `status` command, privacy scan, CI.
+- Milestone 1: prism-mcp stdio client, zod schemas for every tool result, fixtures captured from the sample stacks, percent-only start-up check.
+- Milestone 2: facts builder, exposure join (at most 20 lookups per run), snapshots (last 12) and week-over-week diff with `decimal.js`.
+- Milestone 3: Markdown brief renderer, atomic writes, sample brief and screenshot.
+- Milestone 4: daily watchdog with dedup and recovery pushes, Pushover client with `counts`, `tickers` and `detail` levels, NYSE business days, run state and lock file, `catch-up`, `test-push`, Task Scheduler scripts.
+- Rank changes and climbers in the exposure section.
+- Fund-holdings age warning and a look-through coverage warning (`weekly.minLookThroughPct`).
+- Compact whole-dollar insider amounts and `<0.1%` for tiny exposures.
+- Stocks you do not hold render as "not held · on your watchlist".
+- Single daily task: `run daily` writes the weekly brief when it is due (none since the most recent Sunday 00:00 ET), then runs the watchdog; the separate weekly task is removed on registration.
+- Weekly-due push suppressed while a weekly failure is open.
+- Optional `-EnvFile` for `register-tasks.ps1`.
+- The unused `narrator` config key was removed; a config that still has it is refused as an unknown key.

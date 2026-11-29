@@ -3,6 +3,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 import type * as z from "zod";
 import type { Config } from "../config.ts";
 import { REPO_ROOT } from "../paths.ts";
+import { VERSION } from "../version.ts";
 import {
   AllocationViewResult,
   ClustersResult,
@@ -21,7 +22,7 @@ import {
 export async function connect(config: Config): Promise<Client> {
   const { command, args, configPath } = config.prismMcp;
   const transport = new StdioClientTransport({ command, args: [...args, "--config", configPath], cwd: REPO_ROOT });
-  const client = new Client({ name: "prismbrief", version: "0.0.0" });
+  const client = new Client({ name: "prismbrief", version: VERSION });
   await client.connect(transport);
   return client;
 }

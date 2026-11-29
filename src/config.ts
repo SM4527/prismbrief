@@ -4,7 +4,6 @@ import path from "node:path";
 import * as z from "zod";
 import { isInside, REPO_ROOT } from "./paths.ts";
 
-const LOOPBACK_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const SAMPLE_BRIEF_DIR = "out/sample";
 const SAMPLE_STATE_DIR = ".state-sample";
 
@@ -51,21 +50,6 @@ const ConfigSchema = z.strictObject({
       detail: z.enum(["counts", "tickers", "detail"]).default("counts"),
     })
     .default({ enabled: false, detail: "counts" }),
-  narrator: z
-    .strictObject({
-      enabled: z.boolean().default(false),
-      baseUrl: z.string().default("http://127.0.0.1:1234/v1"),
-      model: z.string().default("qwen3-4b"),
-      timeoutMs: z.number().int().default(300_000),
-      maxItemsPerSection: z.number().int().default(5),
-    })
-    .default({
-      enabled: false,
-      baseUrl: "http://127.0.0.1:1234/v1",
-      model: "qwen3-4b",
-      timeoutMs: 300_000,
-      maxItemsPerSection: 5,
-    }),
 });
 
 export type Config = z.infer<typeof ConfigSchema> & { logDir: string };
@@ -106,12 +90,6 @@ function assertPersonalPaths(config: Parsed, repoRoot: string): void {
   }
 }
 
-function assertLoopback(baseUrl: string): void {
-  if (!LOOPBACK_HOSTS.has(new URL(baseUrl).hostname)) {
-    refuse(`narrator.baseUrl must be 127.0.0.1, localhost or [::1], got ${baseUrl}`);
-  }
-}
-
 /** Validate raw config against the schema, resolve relative paths against the repo root, run the guards. */
 export function parseConfig(raw: unknown, repoRoot: string = REPO_ROOT): Config {
   const result = ConfigSchema.safeParse(raw);
@@ -122,7 +100,6 @@ export function parseConfig(raw: unknown, repoRoot: string = REPO_ROOT): Config 
   const parsed = result.data;
   if (parsed.mode === "sample") assertSamplePaths(parsed, repoRoot);
   else assertPersonalPaths(parsed, repoRoot);
-  assertLoopback(parsed.narrator.baseUrl);
   const logDir = parsed.mode === "sample" ? path.join(path.resolve(repoRoot, parsed.stateDir), "logs") : (parsed.logDir ?? path.join(os.homedir(), ".prismbrief", "logs"));
   return {
     ...parsed,
