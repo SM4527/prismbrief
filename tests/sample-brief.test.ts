@@ -2,7 +2,6 @@ import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { Decimal } from "decimal.js";
 import { parseConfig } from "../src/config.ts";
 import { buildFacts } from "../src/facts/build.ts";
 import * as mcp from "../src/mcp/client.ts";
@@ -15,7 +14,7 @@ const SAMPLE = path.join(REPO_ROOT, "docs", "sample-brief.md");
 const NOTE = [
   "> Sample brief rendered from test fixtures. The sample stacks had no insider buys this week, so the insider section comes from",
   "> the synthetic signals fixture (placeholder names and amounts); every other section comes from the sample stacks.",
-  "> The previous week's snapshot is derived in the test (weights 10% lower, one holding swapped), so the changes section is illustrative.",
+  "> The previous week's snapshot is derived in the test (weights 10% lower, ranks shuffled), so the changes section is illustrative.",
   "",
   "",
 ].join("\n");
@@ -23,13 +22,14 @@ const NOTE = [
 let client: Client | undefined;
 afterAll(async () => client?.close());
 
-/** An earlier week: every weight 10% lower, the smallest top-50 holding gone, one ticker no longer held. */
+/**
+ * The previous week: a hand-written top 50 (tests/fixtures/previous-week.json) within a few tenths of a point of the
+ * current sample, so each rank case shows: PEP entering the top 25, MRK leaving it, ABBV new, OLDCO (synthetic) gone,
+ * HD and QCOM climbing. Allocation, sectors and regions are the current ones, so no gap changes appear.
+ */
 function earlier(current: Snapshot): Snapshot {
-  const top50 = current.top50.slice(0, -1).map((row, i) => ({
-    ticker: i === 2 ? "OLDCO (synthetic)" : row.ticker,
-    pct: new Decimal(row.pct).times("0.9").toFixed(),
-  }));
-  return { ...current, date: "2026-11-22", top50, top10ConcentrationPct: "37.9" };
+  const previous = JSON.parse(readFileSync(path.join(REPO_ROOT, "tests", "fixtures", "previous-week.json"), "utf8"));
+  return { ...current, ...previous };
 }
 
 async function sampleBrief(): Promise<string> {
@@ -61,5 +61,8 @@ describe("docs/sample-brief.md", () => {
     for (const row of rows) expect(row.match(/\(synthetic\)/g)).toHaveLength(1);
     expect(brief).toContain("held, below top 50");
     expect(brief).toContain("changes since Sun Nov 22");
+    for (const line of ["Entered top 25: PEP (#27 → #25)", "Entered top 50: ABBV (new → #50)", "Left top 25: MRK (#24 → #26)", "Left top 50: OLDCO (synthetic) (#48 → out)", "Climbing: QCOM #41 → #34, HD #35 → #29"]) {
+      expect(brief).toContain(line);
+    }
   });
 });

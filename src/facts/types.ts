@@ -47,6 +47,13 @@ export interface Mover {
   changePp: string;
 }
 
+/** Rank 1 is the largest look-through weight; null means not in the top 50 (new or out). */
+export interface RankChange {
+  ticker: string;
+  previousRank: number | null;
+  currentRank: number | null;
+}
+
 export interface GapChange {
   name: string;
   previousGapPp: string;
@@ -58,10 +65,12 @@ export interface Comparison {
   date: string;
   longGap: boolean;
   movers: Mover[];
-  enteredTop25: string[];
-  leftTop25: string[];
-  enteredTop50: string[];
-  leftTop50: string[];
+  enteredTop25: RankChange[];
+  leftTop25: RankChange[];
+  enteredTop50: RankChange[];
+  leftTop50: RankChange[];
+  /** Up to 3 tickers that rose the most places within the top 50 and are not in the lists above. */
+  climbers: RankChange[];
   concentration: { previousPct: string; currentPct: string; changePp: string };
   sectorGaps: GapChange[];
   regionGaps: GapChange[];

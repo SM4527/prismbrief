@@ -1,6 +1,6 @@
 > Sample brief rendered from test fixtures. The sample stacks had no insider buys this week, so the insider section comes from
 > the synthetic signals fixture (placeholder names and amounts); every other section comes from the sample stacks.
-> The previous week's snapshot is derived in the test (weights 10% lower, one holding swapped), so the changes section is illustrative.
+> The previous week's snapshot is derived in the test (weights 10% lower, ranks shuffled), so the changes section is illustrative.
 
 # PrismBrief · week to Sun Nov 29
 
@@ -23,15 +23,16 @@
 ## How your exposure moved: changes since Sun Nov 22
 
 Top look-through movers:
-- AAPL: 10.2% to 11.3% (+1.1 pp)
-- MSFT: 8.0% to 8.8% (+0.8 pp)
-- AMZN: 2.5% to 2.8% (+0.3 pp)
-- GOOGL: 1.9% to 2.1% (+0.2 pp)
-- AVGO: 1.7% to 1.9% (+0.2 pp)
-- Entered top 25: NVDA
-- Entered top 50: ABBV
-- Left top 50: OLDCO (synthetic)
-- Top-10 concentration: 37.9% to 38.3% (+0.4 pp)
+- NVDA: 4.5% to 4.9% (+0.4 pp)
+- AAPL: 11.0% to 11.3% (+0.3 pp)
+- MSFT: 8.6% to 8.8% (+0.2 pp)
+- AMZN: 2.7% to 2.8% (+0.1 pp)
+- Entered top 25: PEP (#27 → #25)
+- Left top 25: MRK (#24 → #26)
+- Entered top 50: ABBV (new → #50)
+- Left top 50: OLDCO (synthetic) (#48 → out)
+- Climbing: QCOM #41 → #34, HD #35 → #29
+- Top-10 concentration: 37.2% to 38.3% (+1.1 pp)
 - No sector or region gap changes ≥ 0.5 pp
 
 Mostly price moves unless you traded; look-through weights move with prices.

@@ -36,10 +36,14 @@ const comparison: Comparison = {
   date: "2026-11-22",
   longGap: false,
   movers: [{ ticker: "AAA", previousPct: "10", currentPct: "10.3149", changePp: "0.3149" }],
-  enteredTop25: ["NEW"],
-  leftTop25: [],
-  enteredTop50: [],
-  leftTop50: ["OLD"],
+  enteredTop25: [{ ticker: "NEW", previousRank: 31, currentRank: 24 }],
+  leftTop25: [{ ticker: "SLIP", previousRank: 22, currentRank: 29 }],
+  enteredTop50: [{ ticker: "FRESH", previousRank: null, currentRank: 47 }],
+  leftTop50: [{ ticker: "OLD", previousRank: 48, currentRank: null }],
+  climbers: [
+    { ticker: "LLY", previousRank: 40, currentRank: 33 },
+    { ticker: "COST", previousRank: 45, currentRank: 38 },
+  ],
   concentration: { previousPct: "38.31", currentPct: "38.05", changePp: "-0.26" },
   sectorGaps: [{ name: "technology", previousGapPp: "11", currentGapPp: "11.6", changePp: "0.6" }],
   regionGaps: [],
@@ -126,13 +130,20 @@ describe("renderBrief", () => {
     expect(renderBrief(facts({ comparison: { ...comparison, sectorGaps: [] } }), { version: "v", driftMinPp: "0.75" })).toContain("≥ 0.75 pp");
   });
 
+  it("omits the Climbing line when nobody qualifies", () => {
+    expect(render({ comparison: { ...comparison, climbers: [] } })).not.toContain("Climbing");
+  });
+
   it("shows public insider amounts and names the comparison date", () => {
     const text = render();
     expect(text).toContain("bought $180,000 on 2026-11-24");
     expect(text).toContain("$1,234,567 total");
     expect(text).toContain("changes since Sun Nov 22");
-    expect(text).toContain("Entered top 25: NEW");
-    expect(text).toContain("Left top 50: OLD");
+    expect(text).toContain("Entered top 25: NEW (#31 → #24)");
+    expect(text).toContain("Left top 25: SLIP (#22 → #29)");
+    expect(text).toContain("Entered top 50: FRESH (new → #47)");
+    expect(text).toContain("Left top 50: OLD (#48 → out)");
+    expect(text).toContain("Climbing: LLY #40 → #33, COST #45 → #38");
     expect(text).toContain("technology: gap +11.0 pp to +11.6 pp (+0.6 pp)");
   });
 

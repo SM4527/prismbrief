@@ -1,4 +1,4 @@
-import type { BriefFacts, ClusterFact, Comparison, Exposure, GapChange, SignalFact } from "../facts/types.ts";
+import type { BriefFacts, ClusterFact, Comparison, Exposure, GapChange, RankChange, SignalFact } from "../facts/types.ts";
 import { dayLabel, escapeMd, etTime, pct, pp, ppShown, usd } from "./format.ts";
 
 export const DISCLAIMER = "A personal research tool, not investment advice.";
@@ -71,7 +71,13 @@ export function clusters(facts: BriefFacts): string {
 /** Gaps were compared and none passed the threshold; not the case when the comparison was skipped (gapNote). */
 const noGapChanges = (c: Comparison): boolean => c.sectorGaps.length === 0 && c.regionGaps.length === 0 && c.gapNote === null;
 
-const tickers = (list: string[]): string => list.map(escapeMd).join(", ");
+const rankText = (rank: number | null, empty: string): string => (rank === null ? empty : `#${rank}`);
+
+const rankChanges = (list: RankChange[]): string =>
+  list.map((c) => `${escapeMd(c.ticker)} (${rankText(c.previousRank, "new")} → ${rankText(c.currentRank, "out")})`).join(", ");
+
+const climbers = (list: RankChange[]): string =>
+  list.map((c) => `${escapeMd(c.ticker)} ${rankText(c.previousRank, "new")} → ${rankText(c.currentRank, "out")}`).join(", ");
 
 const gapLines = (label: string, gaps: GapChange[]): string[] =>
   gaps.map((gap) => `- ${label} ${escapeMd(gap.name)}: gap ${pp(gap.previousGapPp)} to ${pp(gap.currentGapPp)} (${ppShown(gap.previousGapPp, gap.currentGapPp)})`);
@@ -79,10 +85,11 @@ const gapLines = (label: string, gaps: GapChange[]): string[] =>
 function comparisonLines(c: Comparison, driftMinPp: string): string[] {
   const movers = c.movers.map((m) => `- ${escapeMd(m.ticker)}: ${pct(m.previousPct)} to ${pct(m.currentPct)} (${ppShown(m.previousPct, m.currentPct)})`);
   const crossings = [
-    ...(c.enteredTop25.length > 0 ? [`- Entered top 25: ${tickers(c.enteredTop25)}`] : []),
-    ...(c.leftTop25.length > 0 ? [`- Left top 25: ${tickers(c.leftTop25)}`] : []),
-    ...(c.enteredTop50.length > 0 ? [`- Entered top 50: ${tickers(c.enteredTop50)}`] : []),
-    ...(c.leftTop50.length > 0 ? [`- Left top 50: ${tickers(c.leftTop50)}`] : []),
+    ...(c.enteredTop25.length > 0 ? [`- Entered top 25: ${rankChanges(c.enteredTop25)}`] : []),
+    ...(c.leftTop25.length > 0 ? [`- Left top 25: ${rankChanges(c.leftTop25)}`] : []),
+    ...(c.enteredTop50.length > 0 ? [`- Entered top 50: ${rankChanges(c.enteredTop50)}`] : []),
+    ...(c.leftTop50.length > 0 ? [`- Left top 50: ${rankChanges(c.leftTop50)}`] : []),
+    ...(c.climbers.length > 0 ? [`- Climbing: ${climbers(c.climbers)}`] : []),
   ];
   const { concentration } = c;
   return [

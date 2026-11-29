@@ -1,0 +1,206 @@
+{
+  "date": "2026-11-22",
+  "top10ConcentrationPct": "37.2",
+  "top50": [
+    {
+      "ticker": "AAPL",
+      "pct": "11.00"
+    },
+    {
+      "ticker": "MSFT",
+      "pct": "8.62"
+    },
+    {
+      "ticker": "NVDA",
+      "pct": "4.50"
+    },
+    {
+      "ticker": "AMZN",
+      "pct": "2.68"
+    },
+    {
+      "ticker": "GOOGL",
+      "pct": "2.05"
+    },
+    {
+      "ticker": "AVGO",
+      "pct": "1.87"
+    },
+    {
+      "ticker": "GOOG",
+      "pct": "1.71"
+    },
+    {
+      "ticker": "MU",
+      "pct": "1.66"
+    },
+    {
+      "ticker": "META",
+      "pct": "1.57"
+    },
+    {
+      "ticker": "TSLA",
+      "pct": "1.54"
+    },
+    {
+      "ticker": "AMD",
+      "pct": "1.50"
+    },
+    {
+      "ticker": "WMT",
+      "pct": "0.99"
+    },
+    {
+      "ticker": "COST",
+      "pct": "0.80"
+    },
+    {
+      "ticker": "AMGN",
+      "pct": "0.72"
+    },
+    {
+      "ticker": "CSCO",
+      "pct": "0.70"
+    },
+    {
+      "ticker": "SPCX",
+      "pct": "0.69"
+    },
+    {
+      "ticker": "TXN",
+      "pct": "0.68"
+    },
+    {
+      "ticker": "LLY",
+      "pct": "0.67"
+    },
+    {
+      "ticker": "INTC",
+      "pct": "0.655"
+    },
+    {
+      "ticker": "BRK.B",
+      "pct": "0.63"
+    },
+    {
+      "ticker": "AMAT",
+      "pct": "0.628"
+    },
+    {
+      "ticker": "PLTR",
+      "pct": "0.612"
+    },
+    {
+      "ticker": "JPM",
+      "pct": "0.608"
+    },
+    {
+      "ticker": "MRK",
+      "pct": "0.606"
+    },
+    {
+      "ticker": "LRCX",
+      "pct": "0.604"
+    },
+    {
+      "ticker": "UNH",
+      "pct": "0.526"
+    },
+    {
+      "ticker": "PEP",
+      "pct": "0.523"
+    },
+    {
+      "ticker": "CVX",
+      "pct": "0.519"
+    },
+    {
+      "ticker": "KO",
+      "pct": "0.511"
+    },
+    {
+      "ticker": "PG",
+      "pct": "0.506"
+    },
+    {
+      "ticker": "PANW",
+      "pct": "0.500"
+    },
+    {
+      "ticker": "NFLX",
+      "pct": "0.494"
+    },
+    {
+      "ticker": "ABT",
+      "pct": "0.470"
+    },
+    {
+      "ticker": "JNJ",
+      "pct": "0.462"
+    },
+    {
+      "ticker": "HD",
+      "pct": "0.455"
+    },
+    {
+      "ticker": "XOM",
+      "pct": "0.445"
+    },
+    {
+      "ticker": "KLAC",
+      "pct": "0.432"
+    },
+    {
+      "ticker": "LIN",
+      "pct": "0.418"
+    },
+    {
+      "ticker": "V",
+      "pct": "0.411"
+    },
+    {
+      "ticker": "CRWD",
+      "pct": "0.405"
+    },
+    {
+      "ticker": "QCOM",
+      "pct": "0.401"
+    },
+    {
+      "ticker": "VZ",
+      "pct": "0.398"
+    },
+    {
+      "ticker": "ADP",
+      "pct": "0.392"
+    },
+    {
+      "ticker": "COP",
+      "pct": "0.375"
+    },
+    {
+      "ticker": "GILD",
+      "pct": "0.341"
+    },
+    {
+      "ticker": "ADI",
+      "pct": "0.328"
+    },
+    {
+      "ticker": "SNDK",
+      "pct": "0.325"
+    },
+    {
+      "ticker": "OLDCO (synthetic)",
+      "pct": "0.322"
+    },
+    {
+      "ticker": "BMY",
+      "pct": "0.319"
+    },
+    {
+      "ticker": "CMCSA",
+      "pct": "0.316"
+    }
+  ]
+}

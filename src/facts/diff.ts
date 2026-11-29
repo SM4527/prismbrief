@@ -2,15 +2,17 @@ import type { Decimal } from "decimal.js";
 import type { Snapshot } from "../state/snapshots.ts";
 import { daysBetween } from "./dates.ts";
 import { dec, str } from "./decimal.ts";
-import type { Comparison, GapChange, Mover } from "./types.ts";
+import type { Comparison, GapChange, Mover, RankChange } from "./types.ts";
 
 const MAX_MOVERS = 5;
+const MAX_CLIMBERS = 3;
 const LONG_GAP_DAYS = 21;
 const TOP = 25;
 
 export interface Thresholds {
   moverMinPp: string;
   driftMinPp: string;
+  rankClimbMin: number;
 }
 
 type Breakdown = Snapshot["sectors"];
@@ -28,18 +30,36 @@ function movers(previous: Snapshot, current: Snapshot, min: Decimal): Mover[] {
     .map(({ row, old, change }) => ({ ticker: row.ticker, previousPct: old, currentPct: row.pct, changePp: str(change) }));
 }
 
-/** Ticker moves between ranks. Absent from the current top 50 means "left top 50", never a change to 0. */
-function rankMoves(previous: Snapshot, current: Snapshot) {
-  const rank = (snapshot: Snapshot) => new Map(snapshot.top50.map((row, index) => [row.ticker, index + 1]));
-  const old = rank(previous);
-  const now = rank(current);
-  const entered = [...now].filter(([ticker]) => !old.has(ticker));
-  return {
-    enteredTop25: [...now].filter(([t, r]) => r <= TOP && (old.get(t) ?? Infinity) > TOP).map(([t]) => t),
-    enteredTop50: entered.filter(([, r]) => r > TOP).map(([t]) => t),
-    leftTop25: [...old].filter(([t, r]) => r <= TOP && (now.get(t) ?? 0) > TOP).map(([t]) => t),
-    leftTop50: [...old].filter(([t]) => !now.has(t)).map(([t]) => t),
-  };
+/** Rank 1 = largest percentage; ties go to the ticker that sorts first. */
+function ranks(snapshot: Snapshot): Map<string, number> {
+  const sorted = [...snapshot.top50].sort((a, b) => dec(b.pct).comparedTo(a.pct) || a.ticker.localeCompare(b.ticker));
+  return new Map(sorted.map((row, index) => [row.ticker, index + 1]));
+}
+
+/**
+ * Ticker moves between ranks. Absent from the current top 50 means "left top 50", never a change to 0.
+ * Climbers are tickers in both top 50s that rose at least `climbMin` places and are not already listed.
+ */
+function rankMoves(previous: Snapshot, current: Snapshot, climbMin: number) {
+  const old = ranks(previous);
+  const now = ranks(current);
+  const change = (ticker: string): RankChange => ({
+    ticker,
+    previousRank: old.get(ticker) ?? null,
+    currentRank: now.get(ticker) ?? null,
+  });
+  const byRank = (list: [string, number][]) => list.sort((a, b) => a[1] - b[1]).map(([t]) => change(t));
+  const enteredTop25 = byRank([...now].filter(([t, r]) => r <= TOP && (old.get(t) ?? Infinity) > TOP));
+  const enteredTop50 = byRank([...now].filter(([t, r]) => !old.has(t) && r > TOP));
+  const leftTop25 = byRank([...old].filter(([t, r]) => r <= TOP && (now.get(t) ?? 0) > TOP));
+  const leftTop50 = byRank([...old].filter(([t]) => !now.has(t)));
+  const listed = new Set([...enteredTop25, ...enteredTop50, ...leftTop25, ...leftTop50].map((c) => c.ticker));
+  const climbers = [...now]
+    .filter(([t, r]) => old.has(t) && !listed.has(t) && old.get(t)! - r >= climbMin)
+    .sort((a, b) => old.get(b[0])! - b[1] - (old.get(a[0])! - a[1]) || a[0].localeCompare(b[0]))
+    .slice(0, MAX_CLIMBERS)
+    .map(([t]) => change(t));
+  return { enteredTop25, enteredTop50, leftTop25, leftTop50, climbers };
 }
 
 function gapChanges(previous: Breakdown, current: Breakdown, min: Decimal): GapChange[] {
@@ -69,7 +89,7 @@ export function compare(previous: Snapshot, current: Snapshot, thresholds: Thres
     date: previous.date,
     longGap: daysBetween(previous.date, current.date) > LONG_GAP_DAYS,
     movers: movers(previous, current, moverMin),
-    ...rankMoves(previous, current),
+    ...rankMoves(previous, current, thresholds.rankClimbMin),
     concentration: {
       previousPct: previous.top10ConcentrationPct,
       currentPct: current.top10ConcentrationPct,
