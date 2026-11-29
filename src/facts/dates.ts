@@ -8,6 +8,19 @@ const EASTERN = new Intl.DateTimeFormat("en-CA", {
 /** The calendar date (YYYY-MM-DD) in America/New_York, whatever the system time zone. */
 export const etDate = (now: Date): string => EASTERN.format(now);
 
+const EASTERN_CLOCK = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Minutes since midnight in America/New_York, whatever the system time zone. */
+export function etMinutes(now: Date): number {
+  const part = (type: string) => Number(EASTERN_CLOCK.formatToParts(now).find((p) => p.type === type)?.value);
+  return part("hour") * 60 + part("minute");
+}
+
 /** Whole days from one YYYY-MM-DD date to another. */
 export const daysBetween = (from: string, to: string): number =>
   Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
