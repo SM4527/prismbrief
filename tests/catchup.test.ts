@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -80,6 +80,51 @@ describe("runCatchUp follows the Sunday cycle", () => {
     await runCatchUp(config, NEXT_SUNDAY, send);
     expect(briefs()).toHaveLength(2);
     expect(sent).toHaveLength(2);
+  });
+});
+
+describe("a weekly failure and the weekly-due check", () => {
+  /** Pushes about the weekly brief only; the fixtures' old fund holdings add unrelated watchdog pushes. */
+  const weeklyPushes = (sent: PushMessage[]) => sent.map((p) => p.message).filter((m) => /weekly|Weekly brief/.test(m));
+  const FAILED = "PrismBrief weekly failed: folioprism_summary returned an error";
+
+  it("pushes the failure once, no extra due push on retries, and one recovery push", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { config, sent, send, ready, briefs } = setup("2026-11-22");
+    await ready;
+    const failing = { ...config, prismMcp: { ...config.prismMcp, args: ["tests/fakes/prism-mcp.ts", "--scenario", "tool-error"] } };
+
+    await runDailyTask(failing, { dryRun: false }, SUNDAY, send);
+    expect(weeklyPushes(sent)).toEqual([FAILED]);
+    let runs = await readRuns(config.stateDir);
+    expect(Object.keys(runs.failures).sort()).toContain("weekly-run");
+    expect(runs.failures["weekly-brief-missing"]).toMatchObject({ lastPushedAt: null });
+
+    const retryTwoHoursLater = new Date(SUNDAY.getTime() + 2 * 3_600_000);
+    await runDailyTask(failing, { dryRun: false }, retryTwoHoursLater, send);
+    expect(weeklyPushes(sent)).toEqual([FAILED]);
+
+    await runDailyTask(failing, { dryRun: false }, MONDAY, send);
+    expect(weeklyPushes(sent)).toEqual([FAILED, FAILED]);
+    expect(weeklyPushes(sent).some((m) => m.startsWith("Weekly brief is due"))).toBe(false);
+    expect(briefs()).toHaveLength(0);
+
+    await runDailyTask(config, { dryRun: false }, TUESDAY, send);
+    expect(weeklyPushes(sent)).toEqual([FAILED, FAILED, "PrismBrief weekly is working again"]);
+    expect(briefs()).toHaveLength(1);
+    runs = await readRuns(config.stateDir);
+    expect(runs.failures["weekly-run"]).toBeUndefined();
+    expect(runs.failures["weekly-brief-missing"]).toBeUndefined();
+  }, 30_000);
+
+  it("logs the suppressed push", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { config, send, ready } = setup("2026-11-22");
+    await ready;
+    const failing = { ...config, prismMcp: { ...config.prismMcp, args: ["tests/fakes/prism-mcp.ts", "--scenario", "tool-error"] } };
+    await runDailyTask(failing, { dryRun: false }, SUNDAY, send);
+    const [file] = readdirSync(config.logDir);
+    expect(readFileSync(path.join(config.logDir, file!), "utf8")).toContain("push suppressed for weekly-brief-missing: a weekly failure is open");
   });
 });
 

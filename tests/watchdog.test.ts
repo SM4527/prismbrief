@@ -219,6 +219,47 @@ describe("decide", () => {
     expect(decide([fail("fund-holdings-age", true)], first.failures, later(24 * 7 - 1), 7).pushes).toHaveLength(1);
   });
 
+  describe("suppressed while a weekly failure is open", () => {
+    const due = (ok = false): CheckResult => ({ id: "weekly-brief-missing", ok, text: ok ? "current again" : "due", slow: false, suppressedBy: "weekly-run" });
+    const weeklyOpen = { "weekly-run": { since: T0.toISOString(), lastPushedAt: T0.toISOString() } };
+
+    it("records the failure without pushing and reports it as suppressed", () => {
+      const result = decide([due()], weeklyOpen, later(24), 7);
+      expect(result.pushes).toEqual([]);
+      expect(result.suppressed).toEqual(["weekly-brief-missing"]);
+      expect(result.failures["weekly-brief-missing"]).toEqual({ since: later(24).toISOString(), lastPushedAt: null });
+      expect(result.failures["weekly-run"]).toEqual(weeklyOpen["weekly-run"]);
+    });
+
+    it("keeps its start time and stays quiet on later runs", () => {
+      const first = decide([due()], weeklyOpen, later(24), 7);
+      const again = decide([due()], first.failures, later(48), 7);
+      expect(again.pushes).toEqual([]);
+      expect(again.failures["weekly-brief-missing"]?.since).toBe(later(24).toISOString());
+    });
+
+    it("clears silently on recovery: nothing was pushed, so no recovery push", () => {
+      const first = decide([due()], weeklyOpen, later(24), 7);
+      const cleared = decide([due(true)], first.failures, later(48), 7);
+      expect(cleared.pushes).toEqual([]);
+      expect(cleared.failures["weekly-brief-missing"]).toBeUndefined();
+    });
+
+    it("pushes as normal when no weekly failure is open", () => {
+      const result = decide([due()], {}, T0, 7);
+      expect(result.pushes.map((p) => p.kind)).toEqual(["failing"]);
+      expect(result.suppressed).toEqual([]);
+    });
+
+    it("pushes once the weekly failure is gone but the check still fails", () => {
+      const first = decide([due()], weeklyOpen, later(24), 7);
+      const { "weekly-run": _gone, ...withoutWeekly } = first.failures;
+      const result = decide([due()], withoutWeekly, later(48), 7);
+      expect(result.pushes.map((p) => p.kind)).toEqual(["failing"]);
+      expect(result.failures["weekly-brief-missing"]).toEqual({ since: later(24).toISOString(), lastPushedAt: later(48).toISOString() });
+    });
+  });
+
   it("keeps the state of a check that was not evaluated", () => {
     const first = decide([fail("a")], {}, T0, 7);
     const skipped = decide([], first.failures, later(100), 7);

@@ -72,8 +72,9 @@ async function watchdog(config: Config, options: DailyOptions, now: Date, send: 
   const runs = await readRuns(config.stateDir);
   const observed = await observe(config, log);
   const results = evaluate(observed, runs, config, now);
-  const { pushes, failures } = decide(results, runs.failures, now, config.watchdog.slowRepushDays);
+  const { pushes, failures, suppressed } = decide(results, runs.failures, now, config.watchdog.slowRepushDays);
   for (const result of results) log.line(`check ${result.id}: ${result.ok ? "ok" : "FAIL"}`);
+  for (const id of suppressed) log.line(`push suppressed for ${id}: a weekly failure is open`);
   for (const { result, kind } of pushes) await sendLogged(send, watchdogPush(result.text, kind), log);
   log.line(`done: ${results.filter((r) => !r.ok).length} failing, ${pushes.length} push(es)`);
   if (!options.dryRun) {

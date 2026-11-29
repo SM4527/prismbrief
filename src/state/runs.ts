@@ -7,8 +7,11 @@ const FILE = "runs.json";
 
 const Success = z.object({ at: z.string(), date: z.string() });
 
-/** A failing check that has been pushed: when it started and when it was last pushed. */
-const Failure = z.object({ since: z.string(), lastPushedAt: z.string() });
+/** A failing check: when it started and when it was last pushed (null while its push is suppressed). */
+const Failure = z.object({ since: z.string(), lastPushedAt: z.string().nullable() });
+
+/** The id under which a failed weekly run is recorded in `failures`. */
+export const WEEKLY_RUN_ID = "weekly-run";
 
 /** Run history and watchdog state. Check ids, timestamps and counts only. */
 export const Runs = z.object({

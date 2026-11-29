@@ -27,5 +27,5 @@ async function printRuns(config: Config): Promise<void> {
   console.log(`last daily: ${runs.lastDaily?.date ?? "never"}`);
   const open = Object.entries(runs.failures);
   console.log(open.length === 0 ? "open failures: none" : "open failures:");
-  for (const [id, failure] of open) console.log(`  ${id} since ${failure.since}`);
+  for (const [id, failure] of open) console.log(`  ${id} since ${failure.since}${failure.lastPushedAt === null ? " (push suppressed)" : ""}`);
 }

@@ -4,7 +4,7 @@ import { businessDaysBetween, isWeekday } from "../facts/business-days.ts";
 import { etDate, etMinutes, latestSunday, weeklyDue } from "../facts/dates.ts";
 import { fundHoldingsWarning } from "../facts/health.ts";
 import type { DataQualityResult, PrismStatus, SignalPrismStatus } from "../mcp/schemas.ts";
-import type { Runs } from "../state/runs.ts";
+import { type Runs, WEEKLY_RUN_ID } from "../state/runs.ts";
 
 const POLL_WINDOW = { from: 7 * 60, to: 22 * 60 + 30 };
 const HOUR_MS = 3_600_000;
@@ -16,6 +16,8 @@ export interface CheckResult {
   text: string;
   /** Re-pushes after `watchdog.slowRepushDays` instead of 24 hours. */
   slow: boolean;
+  /** While this failure id is open the check is recorded but not pushed (its cause is already being reported). */
+  suppressedBy?: string;
 }
 
 /** What the daily run saw. A null field was not collected (its app or prism-mcp was down). */
@@ -73,7 +75,8 @@ function parseCheck(signal: SignalPrismStatus, baseline: number | null): CheckRe
 function weeklyCheck(runs: Runs, now: Date): CheckResult {
   const today = etDate(now);
   const due = weeklyDue(runs.lastWeekly?.date ?? null, today);
-  return check("weekly-brief-missing", !due, `Weekly brief is due: none since ${latestSunday(today)}`, "Weekly brief is current again");
+  const result = check("weekly-brief-missing", !due, `Weekly brief is due: none since ${latestSunday(today)}`, "Weekly brief is current again");
+  return { ...result, suppressedBy: WEEKLY_RUN_ID };
 }
 
 /**

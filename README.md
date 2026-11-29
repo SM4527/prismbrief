@@ -73,7 +73,7 @@ A failed run (prism-mcp or an app down, or any error after the start-up guards) 
 
 Checks: prism-mcp, each app reachable, detail level `percent`, prices stale (more than `watchdog.priceStaleBusinessDays` NYSE business days), SignalPrism polling (no good poll in `watchdog.pollStaleHours`, judged ET weekdays 07:00-22:30), parse errors rising, weekly brief due (the same rule as above, judged after the catch-up attempt so a normal Sunday never alerts), fund-holdings age.
 
-A failing check pushes when it starts and again after 24 hours (less one hour, so daily runs are not skipped). The fund-holdings check repeats every `watchdog.slowRepushDays` (default 7). All time maths uses `America/New_York`.
+While a failed weekly run is open, the "weekly brief due" check does not push (the failure push already covers it); it is still recorded in `runs.json`, logged and shown by `status`, and it clears silently when the brief is written. A failing check pushes when it starts and again after 24 hours (less one hour, so daily runs are not skipped). The fund-holdings check repeats every `watchdog.slowRepushDays` (default 7). All time maths uses `America/New_York`.
 
 ## Config
 

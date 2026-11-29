@@ -10,7 +10,7 @@ import { deliver, type Send, sendLogged } from "./notify/pushover.ts";
 import { renderBrief } from "./render/index.ts";
 import { writeAtomic } from "./state/atomic.ts";
 import { withLock } from "./state/lock.ts";
-import { readRuns, type Runs, writeRuns } from "./state/runs.ts";
+import { readRuns, type Runs, WEEKLY_RUN_ID, writeRuns } from "./state/runs.ts";
 import { latestBefore, saveSnapshot } from "./state/snapshots.ts";
 import { VERSION } from "./version.ts";
 import { decide } from "./watchdog/dedup.ts";
@@ -20,7 +20,6 @@ export interface WeeklyOptions {
   json: boolean;
 }
 
-const WEEKLY_RUN = "weekly-run";
 const PRISM_MCP_DOWN = "prism-mcp is not starting or answering";
 
 /** File names use the local date (the ET date is in the brief itself). */
@@ -92,7 +91,7 @@ async function weekly(config: Config, now: Date, send: Send, log: RunLog): Promi
     if (error instanceof ConfigError) throw error;
     return failed(config, runs, (error as Error).message, now, send, log);
   }
-  const working = { id: WEEKLY_RUN, ok: true, text: "PrismBrief weekly is working again", slow: false };
+  const working = { id: WEEKLY_RUN_ID, ok: true, text: "PrismBrief weekly is working again", slow: false };
   const outcome = decide([working], runs.failures, now, config.watchdog.slowRepushDays);
   await writeRuns(config.stateDir, { ...runs, failures: outcome.failures, lastWeekly: { at: now.toISOString(), date: etDate(now) } });
   log.line(`brief written: ${facts.signals?.length ?? 0} signals, ${facts.health.warnings.length} warnings`);
@@ -104,7 +103,7 @@ async function weekly(config: Config, now: Date, send: Send, log: RunLog): Promi
 /** Record the failure and push the reason (once a day at most); the exit code is 1. */
 async function failed(config: Config, runs: Runs, reason: string, now: Date, send: Send, log: RunLog): Promise<number> {
   log.line(`failed: ${reason}`);
-  const failing = { id: WEEKLY_RUN, ok: false, text: `PrismBrief weekly failed: ${reason}`, slow: false };
+  const failing = { id: WEEKLY_RUN_ID, ok: false, text: `PrismBrief weekly failed: ${reason}`, slow: false };
   const { pushes, failures } = decide([failing], runs.failures, now, config.watchdog.slowRepushDays);
   for (const { result } of pushes) await sendLogged(send, watchdogPush(result.text, "failing"), log);
   await writeRuns(config.stateDir, { ...runs, failures });
