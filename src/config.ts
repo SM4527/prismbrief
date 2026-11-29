@@ -23,8 +23,16 @@ const ConfigSchema = z.strictObject({
       moverMinPp: z.string().default("0.10"),
       driftMinPp: z.string().default("0.5"),
       rankClimbMin: z.number().int().default(5),
+      fundHoldingsMaxDays: z.number().int().default(120),
     })
-    .default({ signalDays: 7, clusterDays: 30, moverMinPp: "0.10", driftMinPp: "0.5", rankClimbMin: 5 }),
+    .default({
+      signalDays: 7,
+      clusterDays: 30,
+      moverMinPp: "0.10",
+      driftMinPp: "0.5",
+      rankClimbMin: 5,
+      fundHoldingsMaxDays: 120,
+    }),
   watchdog: z
     .strictObject({
       priceStaleBusinessDays: z.number().int().default(2),

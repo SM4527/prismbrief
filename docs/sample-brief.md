@@ -43,7 +43,7 @@ Mostly price moves unless you traded; look-through weights move with prices.
 - Oldest fund holdings: VTI (2026-06-30)
 - Look-through coverage: 89.3%
 - SignalPrism parse errors: 2
-- All checks OK.
+- ⚠ Oldest fund holdings are 152 days old (VTI, 2026-06-30); limit is 120 days.
 
 ---
 

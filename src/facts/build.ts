@@ -112,7 +112,10 @@ export async function buildFacts(client: Client, config: Config, now: Date, prev
     clusters: signal && clusterFacts,
     comparison,
     comparisonNote: folio ? previous.note : "FolioPrism did not answer; no comparison.",
-    health: buildHealth(folio?.quality ?? null, signal?.status ?? null),
+    health: buildHealth(folio?.quality ?? null, signal?.status ?? null, {
+      maxDays: config.weekly.fundHoldingsMaxDays,
+      todayEt: date,
+    }),
   };
   return { facts, snapshot };
 }

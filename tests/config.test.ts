@@ -33,6 +33,8 @@ describe("sample mode", () => {
   it("fills defaults", () => {
     const config = parseConfig(sample, repo);
     expect(config.weekly.moverMinPp).toBe("0.10");
+    expect(config.weekly.rankClimbMin).toBe(5);
+    expect(config.weekly.fundHoldingsMaxDays).toBe(120);
     expect(config.pushover).toEqual({ enabled: false, detail: "counts" });
   });
 
