@@ -1,7 +1,7 @@
 import { Decimal } from "decimal.js";
 import { dec } from "../facts/decimal.ts";
 
-const MARKDOWN_SPECIAL = /[|*_`[\]<>]/g;
+const MARKDOWN_SPECIAL = /[\\|*_`[\]<>]/g;
 
 /** One decimal, half up, so 1.45 shows as 1.5. Rendering only; facts keep full precision. */
 const one = (value: Decimal): string => value.toDecimalPlaces(1, Decimal.ROUND_HALF_UP).toFixed(1);
