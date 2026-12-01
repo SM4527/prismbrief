@@ -28,17 +28,16 @@ param(
 $ErrorActionPreference = "Stop"
 
 $repo = Split-Path -Parent $PSScriptRoot
-$node = (Get-Command node).Source
+$node = (Get-Command node -ErrorAction SilentlyContinue).Source
 $cli = Join-Path $repo "dist\cli.js"
 
 if (-not $ConfigPath) { throw "Pass -ConfigPath or set PRISMBRIEF_CONFIG." }
 if (-not [System.IO.Path]::IsPathRooted($ConfigPath)) { throw "ConfigPath must be an absolute path: $ConfigPath" }
 if ($EnvFile -and -not [System.IO.Path]::IsPathRooted($EnvFile)) { throw "EnvFile must be an absolute path: $EnvFile" }
-$required = @($node, $cli, $ConfigPath)
-if ($EnvFile) { $required += $EnvFile }
-foreach ($path in $required) {
-  if (-not (Test-Path -LiteralPath $path)) { throw "Not found: $path (run 'npm run build' for dist\cli.js)" }
-}
+if (-not $node) { throw "node.exe not found on PATH; install Node 24 or fix PATH." }
+if (-not (Test-Path -LiteralPath $cli)) { throw "dist\cli.js not found: $cli (run 'npm run build')" }
+if (-not (Test-Path -LiteralPath $ConfigPath)) { throw "Config file not found: $ConfigPath" }
+if ($EnvFile -and -not (Test-Path -LiteralPath $EnvFile)) { throw "Env file not found: $EnvFile" }
 
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2)
 $principal = New-ScheduledTaskPrincipal -UserId ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited

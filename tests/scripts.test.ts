@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -52,6 +52,38 @@ describe.skipIf(process.platform !== "win32")("register-tasks.ps1 -EnvFile", () 
   it("refuses a relative or missing env file", () => {
     expect(dryRun(example, "-EnvFile", "tokens.env").status).not.toBe(0);
     expect(dryRun(example, "-EnvFile", path.join(scratch, "missing.env")).status).not.toBe(0);
+  });
+});
+
+describe.skipIf(process.platform !== "win32")("register-tasks.ps1 not-found messages", () => {
+  const output = (result: ReturnType<typeof dryRun>) => result.stdout + result.stderr;
+
+  it("names the config file", () => {
+    const text = output(dryRun(path.join(REPO_ROOT, "no-such-config.json")));
+    expect(text).toContain("Config file not found:");
+    expect(text).not.toContain("npm run build");
+  });
+
+  it("names the env file", () => {
+    const text = output(dryRun(example, "-EnvFile", path.join(tmpdir(), "no-such.env")));
+    expect(text).toContain("Env file not found:");
+    expect(text).not.toContain("npm run build");
+  });
+
+  it("names node.exe when it is not on PATH", () => {
+    const system32 = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32");
+    const result = spawnSync(path.join(system32, "WindowsPowerShell", "v1.0", "powershell.exe"), ["-NoProfile", "-File", register, "-ConfigPath", example, "-DryRun"], { encoding: "utf8", env: { ...process.env, PATH: system32 } });
+    expect(output(result)).toContain("node.exe not found on PATH");
+    expect(output(result)).not.toContain("npm run build");
+  });
+
+  it("names dist\\cli.js and suggests the build", () => {
+    const fakeRepo = mkdtempSync(path.join(tmpdir(), "prismbrief-norepo-"));
+    mkdirSync(path.join(fakeRepo, "scripts"));
+    copyFileSync(register, path.join(fakeRepo, "scripts", "register-tasks.ps1"));
+    const result = spawnSync("powershell", ["-NoProfile", "-File", path.join(fakeRepo, "scripts", "register-tasks.ps1"), "-ConfigPath", example, "-DryRun"], { encoding: "utf8" });
+    expect(output(result)).toContain("dist\\cli.js not found:");
+    expect(output(result)).toContain("npm run build");
   });
 });
 
