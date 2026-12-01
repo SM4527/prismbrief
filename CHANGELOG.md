@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- The scheduled task runs without a visible console window: `register-tasks.ps1` launches node through `scripts/run-hidden.vbs` (window style 0), which passes PrismBrief's exit code to Task Scheduler's Last Run Result. `conhost.exe --headless` was rejected because it always returns 0 and loses the exit code.
+
 ## 0.1.0
 
 First release. The brief is fully deterministic; no model is involved.

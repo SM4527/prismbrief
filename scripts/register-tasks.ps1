@@ -47,13 +47,19 @@ $trigger = New-ScheduledTaskTrigger -Daily -At ([datetime]::ParseExact($At, "HH:
 
 $envFlag = if ($EnvFile) { "--env-file=`"$EnvFile`" " } else { "" }
 $arguments = "$envFlag`"$cli`" run daily --config `"$ConfigPath`""
-$action = New-ScheduledTaskAction -Execute $node -Argument $arguments -WorkingDirectory $repo
+# Run hidden through run-hidden.vbs, which passes node's exit code to Task Scheduler's Last Run Result.
+# "conhost.exe --headless" was rejected: it always returns 0 and loses the exit code.
+$vbs = Join-Path $PSScriptRoot "run-hidden.vbs"
+if (-not (Test-Path -LiteralPath $vbs)) { throw "Not found: $vbs" }
+$execute = Join-Path $env:SystemRoot "System32\wscript.exe"
+$taskArguments = "//B //Nologo `"$vbs`" `"$node`" $arguments"
+$action = New-ScheduledTaskAction -Execute $execute -Argument $taskArguments -WorkingDirectory $repo
 
 if ($DryRun) {
-  Write-Host "Would register 'PrismBrief Daily': $node $arguments (start in $repo) daily at $At"
+  Write-Host "Would register 'PrismBrief Daily': $execute $taskArguments (start in $repo) daily at $At"
 } else {
   Register-ScheduledTask -TaskName "PrismBrief Daily" -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-  Write-Host "Registered 'PrismBrief Daily': $node $arguments (start in $repo) daily at $At"
+  Write-Host "Registered 'PrismBrief Daily': $execute $taskArguments (start in $repo) daily at $At"
 }
 
 # The weekly brief is now part of the daily run; remove the old separate task if it exists.

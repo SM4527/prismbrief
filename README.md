@@ -75,7 +75,7 @@ powershell -File scripts\register-tasks.ps1 -ConfigPath C:\path\outside\repo\pri
 powershell -File scripts\unregister-tasks.ps1     # remove it
 ```
 
-The evening default suits a laptop that sleeps most of the day: if it is asleep or off at the trigger time, the task runs right after the next wake or logon instead. Pick another local time with `-At HH:mm`. The script stores absolute paths for `node.exe`, `dist\cli.js` and the config, checks each exists, starts in the repo, and never puts secrets on the command line. `-DryRun` prints what it would do.
+The evening default suits a laptop that sleeps most of the day: if it is asleep or off at the trigger time, the task runs right after the next wake or logon instead. Pick another local time with `-At HH:mm`. The script stores absolute paths for `node.exe`, `dist\cli.js` and the config, checks each exists, starts in the repo, and never puts secrets on the command line. The task runs without a console window (through `scripts\run-hidden.vbs`, which passes the exit code to Task Scheduler's Last Run Result), so check `logDir` for what happened. `-DryRun` prints what it would do.
 
 ## Commands
 

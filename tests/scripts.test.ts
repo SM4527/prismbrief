@@ -41,7 +41,7 @@ describe.skipIf(process.platform !== "win32")("register-tasks.ps1 -EnvFile", () 
     expect(result.status).toBe(0);
     const lines = result.stdout.split("\n").filter((line) => line.startsWith("Would register"));
     expect(lines).toHaveLength(1);
-    for (const line of lines) expect(line).toContain(`node.exe --env-file="${envFile}" "${path.join(REPO_ROOT, "dist", "cli.js")}"`);
+    for (const line of lines) expect(line).toContain(`node.exe" --env-file="${envFile}" "${path.join(REPO_ROOT, "dist", "cli.js")}"`);
     expect(result.stdout + result.stderr).not.toContain("do-not-print");
   });
 
