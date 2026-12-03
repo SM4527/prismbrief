@@ -160,8 +160,8 @@ describe("fund holdings age", () => {
     find(run(observed({}, { oldestFundHoldings: { ticker: "VTI", asOf }, staleFundHoldings: stale }), SUNDAY), "fund-holdings-age");
 
   it("fails past weekly.fundHoldingsMaxDays, as a slow check", () => {
-    expect(funds("2026-08-01")?.ok).toBe(true);
-    expect(funds("2026-07-31")).toMatchObject({ ok: false, slow: true, text: expect.stringContaining("121 days old") });
+    expect(funds("2026-07-02")?.ok).toBe(true);
+    expect(funds("2026-07-01")).toMatchObject({ ok: false, slow: true, text: expect.stringContaining("151 days old") });
   });
 
   it("stays quiet when FolioPrism already lists the fund as stale", () => {

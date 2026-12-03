@@ -5,7 +5,7 @@
 
 # PrismBrief · week to Sun Nov 29
 
-**SAMPLE** · My Portfolio · FolioPrism prices as of 2026-11-27 20:02 ET · SignalPrism last good poll 2026-11-29 12:54 ET
+**SAMPLE** · My Portfolio · FolioPrism prices as of 2026-12-03 08:06 ET · SignalPrism last good poll 2026-11-29 12:54 ET
 
 ## Insider buys in what you hold
 
@@ -46,11 +46,12 @@ Mostly price moves unless you traded; look-through weights move with prices.
 
 ## Data health
 
-- Prices as of 2026-11-27 20:02 ET
+- Prices as of 2026-12-03 08:06 ET
 - Oldest fund holdings: VTI (2026-06-30)
-- Look-through coverage: 89.3%
+- Equity look-through coverage: 99.8%
+- Look-through coverage (whole portfolio): 89.3%
 - SignalPrism parse errors: 2
-- ⚠ Oldest fund holdings are 152 days old (VTI, 2026-06-30); limit is 120 days.
+- ⚠ Oldest fund holdings are 152 days old (VTI, 2026-06-30); limit is 150 days.
 
 ---
 

@@ -29,7 +29,9 @@ flowchart LR
 - Insider clusters over the last 30 days.
 - What changed since the most recent earlier snapshot: top movers, entries and exits with ranks, climbers, concentration, sector and region gaps. The first run says it has nothing to compare with.
 - Your rules: the portfolio rules you set in FolioPrism (targets, caps) that are breached, with days breached, over-limit tickers and "recovering", then any unknown rules and "N of M rules in range". If drift is not available the section says so in one line and the brief still renders.
-- Data health: price and poll freshness, parse errors, fund-holdings age, and a warning when look-through coverage is low.
+- Data health: price and poll freshness, parse errors, fund-holdings age, and a warning when equity look-through coverage is low (no stocks held: no warning). Both equity and whole-portfolio coverage are shown.
+
+Equity coverage needs prism-mcp 0.4.1+ and FolioPrism 1.4.0+; with older versions the warning falls back to whole-portfolio coverage and says so.
 
 Drift needs prism-mcp 0.4.0+ and FolioPrism 1.4.0+. PrismBrief only reads the result; FolioPrism owns the rules and the math.
 
@@ -130,7 +132,7 @@ Keys and defaults live in `src/config.ts`. Unknown keys are refused. Minimal exa
 }
 ```
 
-- `weekly.*`: `signalDays`, `clusterDays`, `moverMinPp`, `driftMinPp`, `rankClimbMin`, `fundHoldingsMaxDays` (120), `minLookThroughPct` ("60").
+- `weekly.*`: `signalDays`, `clusterDays`, `moverMinPp`, `driftMinPp`, `rankClimbMin`, `fundHoldingsMaxDays` (150), `minLookThroughPct` ("60").
 - `watchdog.*`: `priceStaleBusinessDays`, `pollStaleHours`, `graceIntervalSec`, `graceMaxSec`, `slowRepushDays`.
 - `pushover.*`: `enabled`, `detail`.
 

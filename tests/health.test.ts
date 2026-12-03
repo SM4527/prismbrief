@@ -63,10 +63,48 @@ describe("coverageWarning", () => {
 });
 
 describe("buildHealth coverage", () => {
-  it("adds the coverage warning when below the minimum, and not otherwise", () => {
-    const low = buildHealth(quality({ lookThroughPct: 42.56 }), null, { maxDays: 999, todayEt: "2026-11-29", minLookThroughPct: "60" });
-    expect(low.warnings).toContain("Look-through coverage is 42.5%; below 60%");
-    const fine = buildHealth(quality(), null, { maxDays: 999, todayEt: "2026-11-29", minLookThroughPct: "60" });
-    expect(fine.warnings.some((w) => w.startsWith("Look-through"))).toBe(false);
+  const limits = { maxDays: 999, todayEt: "2026-11-29", minLookThroughPct: "60" };
+  const warnings = (overrides: object) => buildHealth(quality(overrides), null, limits).warnings.filter((w) => w.includes("ook-through"));
+  const withoutEquity = () => {
+    const rest = { ...fixture, lookThroughPct: 42.56 };
+    delete rest.equityLookThroughPct;
+    return DataQualityResult.parse(rest);
+  };
+
+  it("warns on equity coverage below the minimum, and not at or above it", () => {
+    expect(warnings({ equityLookThroughPct: 59.99 })).toEqual(["Equity look-through coverage is 59.9%; below 60%"]);
+    expect(warnings({ equityLookThroughPct: 60 })).toEqual([]);
+    expect(warnings({ equityLookThroughPct: 99.8 })).toEqual([]);
+  });
+
+  it("ignores low whole-portfolio coverage when equity coverage is fine", () => {
+    expect(warnings({ equityLookThroughPct: 95, lookThroughPct: 20 })).toEqual([]);
+  });
+
+  it("does not warn when no stocks are held (null)", () => {
+    expect(warnings({ equityLookThroughPct: null, lookThroughPct: 0 })).toEqual([]);
+  });
+
+  it("falls back to whole-portfolio coverage with a version hint when the field is missing", () => {
+    expect(buildHealth(withoutEquity(), null, limits).warnings).toContain(
+      "Look-through coverage is 42.5%; below 60% (equity coverage needs prism-mcp 0.4.1+ and FolioPrism 1.4.0+)",
+    );
+    expect(buildHealth(withoutEquity(), null, limits).folioprism?.equityLookThroughPct).toBeUndefined();
+  });
+
+  it("keeps the fixture's equity field and stays silent on it", () => {
+    expect(typeof fixture.equityLookThroughPct).toBe("number");
+    expect(warnings({})).toEqual([]);
+  });
+});
+
+describe("fund holdings age at the 150-day limit", () => {
+  const today = "2026-11-29";
+  it("is silent at 149 and 150 days and warns at 151", () => {
+    expect(fundHoldingsWarning(quality(oldest("2026-07-03")), 150, today)).toBeNull();
+    expect(fundHoldingsWarning(quality(oldest("2026-07-02")), 150, today)).toBeNull();
+    expect(fundHoldingsWarning(quality(oldest("2026-07-01")), 150, today)).toBe(
+      "Oldest fund holdings are 151 days old (VTI, 2026-07-01); limit is 150 days.",
+    );
   });
 });

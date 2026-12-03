@@ -149,7 +149,10 @@ export function dataHealth(facts: BriefFacts): string {
       ? [
           `- Prices as of ${escapeMd(etTime(folioprism.pricesAsOf ?? "unknown"))}`,
           `- Oldest fund holdings: ${folioprism.oldestFundHoldings ? `${escapeMd(folioprism.oldestFundHoldings.ticker)} (${escapeMd(folioprism.oldestFundHoldings.asOf)})` : "none"}`,
-          `- Look-through coverage: ${pct(folioprism.lookThroughPct)}`,
+          ...(folioprism.equityLookThroughPct === undefined
+            ? []
+            : [`- Equity look-through coverage: ${folioprism.equityLookThroughPct === null ? "n/a (no stocks held)" : pct(folioprism.equityLookThroughPct)}`]),
+          `- Look-through coverage (whole portfolio): ${pct(folioprism.lookThroughPct)}`,
         ]
       : []),
     ...(signalprism ? [`- SignalPrism parse errors: ${signalprism.parseErrorsTotal ?? "unknown"}`] : []),

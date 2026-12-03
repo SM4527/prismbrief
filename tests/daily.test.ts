@@ -49,7 +49,7 @@ describe("runDaily with the fake prism-mcp", () => {
     expect(sent).toEqual([
       {
         title: "PrismBrief watchdog",
-        message: "Oldest fund holdings are 152 days old (VTI, 2026-06-30); limit is 120 days.",
+        message: "Oldest fund holdings are 152 days old (VTI, 2026-06-30); limit is 150 days.",
         priority: 1,
       },
     ]);

@@ -86,6 +86,8 @@ export interface Health {
     staleFundHoldings: { ticker: string; asOf: string }[];
     unavailableFunds: string[];
     lookThroughPct: string;
+    /** Null: no stocks held. Undefined: older prism-mcp or FolioPrism. */
+    equityLookThroughPct: string | null | undefined;
     fundCoveredPct: string;
   } | null;
   signalprism: {

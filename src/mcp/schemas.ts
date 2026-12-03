@@ -140,6 +140,7 @@ export const DataQualityResult = z.object({
   staleFundHoldings: z.array(FundDate),
   benchmarkHoldingsAsOf: z.string().nullable(),
   lookThroughPct: z.number(),
+  equityLookThroughPct: z.number().nullable().optional(),
   fundCoveredPct: z.number(),
   unavailableFunds: z.array(z.string()),
 });

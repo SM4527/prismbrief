@@ -73,6 +73,7 @@ const facts = (overrides: Partial<BriefFacts> = {}): BriefFacts => ({
       staleFundHoldings: [],
       unavailableFunds: [],
       lookThroughPct: "98.76",
+      equityLookThroughPct: "99.5",
       fundCoveredPct: "100",
     },
     signalprism: { lastPollAt: "2026-11-29 13:00 ET", lastSuccessfulPollAt: "2026-11-29 13:00 ET", parseErrorsTotal: 2, lastError: null },
@@ -113,6 +114,19 @@ describe("renderBrief", () => {
     const fundsOnly = render({ signals: [signal({ exposure: { state: "top50", pct: "2", viaFunds: [{ ticker: "QQQ", pct: "2" }] } })] });
     expect(fundsOnly).toContain("2.0% of portfolio · via QQQ 2.0%");
     expect(fundsOnly).not.toContain("· direct ");
+  });
+
+  it("shows equity and whole-portfolio coverage, with n/a for null and no equity line when missing", () => {
+    const health = facts().health;
+    const withEquity = (equityLookThroughPct: string | null | undefined) =>
+      render({ health: { ...health, folioprism: { ...health.folioprism!, equityLookThroughPct } } });
+    const both = withEquity("99.5");
+    expect(both).toContain("- Equity look-through coverage: 99.5%");
+    expect(both).toContain("- Look-through coverage (whole portfolio): 98.8%");
+    expect(withEquity(null)).toContain("- Equity look-through coverage: n/a (no stocks held)");
+    const missing = withEquity(undefined);
+    expect(missing).not.toContain("Equity look-through coverage");
+    expect(missing).toContain("- Look-through coverage (whole portfolio): 98.8%");
   });
 
   it("words the stake, the score parts and the poll", () => {

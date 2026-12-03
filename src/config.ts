@@ -25,7 +25,7 @@ const ConfigSchema = z.strictObject({
       moverMinPp: z.string().default("0.10"),
       driftMinPp: z.string().default("0.5"),
       rankClimbMin: z.number().int().default(5),
-      fundHoldingsMaxDays: z.number().int().default(120),
+      fundHoldingsMaxDays: z.number().int().default(150),
       minLookThroughPct: z.string().default("60"),
     })
     .default({
@@ -34,7 +34,7 @@ const ConfigSchema = z.strictObject({
       moverMinPp: "0.10",
       driftMinPp: "0.5",
       rankClimbMin: 5,
-      fundHoldingsMaxDays: 120,
+      fundHoldingsMaxDays: 150,
       minLookThroughPct: "60",
     }),
   watchdog: z

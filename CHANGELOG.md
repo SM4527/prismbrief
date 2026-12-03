@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- The coverage warning now uses equity look-through coverage (`equityLookThroughPct`, prism-mcp 0.4.1+ and FolioPrism 1.4.0+) against `weekly.minLookThroughPct` (60). Null means no stocks held and never warns. If the field is missing, the old whole-portfolio check runs and its warning ends with "(equity coverage needs prism-mcp 0.4.1+ and FolioPrism 1.4.0+)".
+- Data health shows "Equity look-through coverage" and "Look-through coverage (whole portfolio)". With no stocks held the first reads "n/a (no stocks held)"; with older versions it is omitted.
+- `weekly.fundHoldingsMaxDays` defaults to 150 (was 120): quarterly SEC holdings filings arrive up to 60 days after quarter end. Config overrides are unchanged.
+- The watchdog does not check coverage.
+
 ## 0.2.0
 
 Needs prism-mcp 0.4.0+ and FolioPrism 1.4.0+ for drift; without them everything else keeps working.

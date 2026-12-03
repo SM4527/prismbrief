@@ -20,11 +20,25 @@ export function fundHoldingsWarning(quality: Quality, maxDays: number, todayEt: 
   return age > maxDays ? `Oldest fund holdings are ${age} days old (${oldest.ticker}, ${oldest.asOf}); limit is ${maxDays} days.` : null;
 }
 
-/** A warning when look-through coverage is below `min` (a decimal string). Shown rounded down so it never reads as the limit. */
-export function coverageWarning(coveragePct: number, min: string): string | null {
+/** A warning when `label` coverage is below `min` (a decimal string). Shown rounded down so it never reads as the limit. */
+export function coverageWarning(coveragePct: number, min: string, label = "Look-through coverage"): string | null {
   const coverage = dec(coveragePct);
   if (coverage.gte(min)) return null;
-  return `Look-through coverage is ${coverage.toDecimalPlaces(1, Decimal.ROUND_DOWN).toFixed(1)}%; below ${min}%`;
+  return `${label} is ${coverage.toDecimalPlaces(1, Decimal.ROUND_DOWN).toFixed(1)}%; below ${min}%`;
+}
+
+const STALE_HINT = " (equity coverage needs prism-mcp 0.4.1+ and FolioPrism 1.4.0+)";
+
+/**
+ * Coverage warning on equity look-through. Null (no stocks held) never warns. A missing field (older prism-mcp or
+ * FolioPrism) falls back to whole-portfolio coverage with a hint about the versions needed.
+ */
+export function equityCoverageWarning(quality: Quality, min: string): string | null {
+  const equity = quality.equityLookThroughPct;
+  if (equity === null) return null;
+  if (equity !== undefined) return coverageWarning(equity, min, "Equity look-through coverage");
+  const fallback = coverageWarning(quality.lookThroughPct, min);
+  return fallback && fallback + STALE_HINT;
 }
 
 /** Data health for the brief; `null` for an app that did not answer. Warnings are plain text. */
@@ -34,7 +48,7 @@ export function buildHealth(
   limits: { maxDays: number; todayEt: string; minLookThroughPct: string },
 ): Health {
   const fundAge = quality && fundHoldingsWarning(quality, limits.maxDays, limits.todayEt);
-  const coverage = quality && coverageWarning(quality.lookThroughPct, limits.minLookThroughPct);
+  const coverage = quality && equityCoverageWarning(quality, limits.minLookThroughPct);
   const warnings = [
     ...(quality
       ? [
@@ -62,6 +76,7 @@ export function buildHealth(
       staleFundHoldings: quality.staleFundHoldings,
       unavailableFunds: quality.unavailableFunds,
       lookThroughPct: str(dec(quality.lookThroughPct)),
+      equityLookThroughPct: quality.equityLookThroughPct == null ? quality.equityLookThroughPct : str(dec(quality.equityLookThroughPct)),
       fundCoveredPct: str(dec(quality.fundCoveredPct)),
     },
     signalprism: signal && {
