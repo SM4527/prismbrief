@@ -8,6 +8,7 @@ import {
   AllocationViewResult,
   ClustersResult,
   DataQualityResult,
+  DriftResult,
   PrismStatus,
   RegionsViewResult,
   SectorsViewResult,
@@ -34,12 +35,15 @@ export const observeCalls = (fn: typeof observer): void => {
   observer = fn;
 };
 
+/** A tool answered with an error (as opposed to returning data in the wrong shape). */
+export class ToolError extends Error {}
+
 /** Call a tool and validate its `structuredContent`; the text part is never read. */
 async function call<S extends z.ZodType>(client: Client, name: string, args: Record<string, unknown>, schema: S): Promise<z.infer<S>> {
   const start = performance.now();
   try {
     const result = await client.callTool({ name, arguments: args });
-    if (result.isError) throw new Error(`${name} returned an error`);
+    if (result.isError) throw new ToolError(`${name} returned an error`);
     const parsed = schema.safeParse(result.structuredContent);
     if (!parsed.success) {
       const path = parsed.error.issues[0]?.path.join(".") || "(root)";
@@ -84,7 +88,17 @@ export const folioprismRegions = (client: Client) =>
   call(client, "folioprism_prism_view", { section: "regions" }, RegionsViewResult);
 export const folioprismStockExposure = (client: Client, ticker: string) =>
   call(client, "folioprism_stock_exposure", { ticker }, StockExposureResult);
-export const signalprismRecent = (client: Client, days: number) =>
+/**
+ * Drift rules (prism-mcp 0.4.0, FolioPrism 1.4.0). Not in REQUIRED_TOOLS, so an older prism-mcp does not stop
+ * every run: a missing tool is a ToolError, which callers report as "drift not available".
+ */
+export async function folioprismDrift(client: Client): Promise<DriftResult> {
+  await requireTools(client, ["folioprism_drift"]).catch((error: Error) => {
+    throw new ToolError(`${error.message}; needs prism-mcp 0.4.0`);
+  });
+  return call(client, "folioprism_drift", {}, DriftResult);
+}
+export const signalprismRecent =(client: Client, days: number) =>
   call(client, "signalprism_recent", { days, heldOnly: true }, SignalsResult);
 export const signalprismClusters = (client: Client, days: number) =>
   call(client, "signalprism_clusters", { days }, ClustersResult);

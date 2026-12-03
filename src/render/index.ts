@@ -1,5 +1,5 @@
 import type { BriefFacts } from "../facts/types.ts";
-import { clusters, dataHealth, exposureMoved, footer, header, insiderBuys } from "./sections.ts";
+import { clusters, dataHealth, exposureMoved, footer, header, insiderBuys, yourRules } from "./sections.ts";
 
 export interface RenderOptions {
   version: string;
@@ -14,6 +14,7 @@ export function renderBrief(facts: BriefFacts, options: RenderOptions): string {
     insiderBuys(facts),
     clusters(facts),
     exposureMoved(facts, options.driftMinPp),
+    yourRules(facts),
     dataHealth(facts),
     footer(facts, options.version),
   ];

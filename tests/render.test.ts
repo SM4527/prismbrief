@@ -63,6 +63,7 @@ const facts = (overrides: Partial<BriefFacts> = {}): BriefFacts => ({
   clusters: [cluster],
   comparison,
   comparisonNote: null,
+  drift: { breached: [], unknown: [], inRange: 6, total: 6 },
   health: {
     folioprism: {
       pricesAsOf: "2026-11-28 16:00 ET",

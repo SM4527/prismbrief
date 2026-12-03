@@ -1,7 +1,9 @@
 /**
  * Fake prism-mcp: a stdio MCP server serving the fixtures in tests/fixtures/mcp. Run by Node's built-in type stripping.
  * Options: --stack sample|personal, --detail percent|full, --config (accepted, ignored),
- * --scenario signals|null-poll|app-unreachable|no-signalprism-status|bad-shape|tool-error.
+ * --scenario signals|null-poll|app-unreachable|no-signalprism-status|bad-shape|tool-error,
+ * --drift ok (default)|breached|recovering|unknown|two|gone|error|missing|bad-shape.
+ * The drift variants are derived from the captured breach (folioprism_drift.json): rule 12 is the single-stock cap.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -15,6 +17,7 @@ const { values } = parseArgs({
     stack: { type: "string", default: "sample" },
     detail: { type: "string", default: "percent" },
     scenario: { type: "string" },
+    drift: { type: "string", default: "ok" },
     config: { type: "string" },
   },
 });
@@ -68,5 +71,33 @@ serve(
   },
   { ticker: z.string() },
 );
+
+interface FakeRule {
+  id: number;
+  [key: string]: unknown;
+}
+
+/** The captured sample result, with the single-stock cap (id 12) and the Technology sector (id 9) changed per variant. */
+function driftResult(variant: string) {
+  const captured = load("folioprism_drift");
+  const change = (id: number, fields: object) =>
+    captured.rules.map((rule: FakeRule) => (rule.id === id ? { ...rule, ...fields } : rule));
+  const rulesFor: Record<string, () => FakeRule[]> = {
+    breached: () => captured.rules,
+    ok: () => change(12, { status: "ok", actual: 9.8, subjects: [] }),
+    recovering: () => change(12, { recovering: true, actual: 9.8, subjects: [{ ticker: "AAPL", pct: 9.8, overCap: false }] }),
+    unknown: () => change(12, { status: "unknown", reason: "low_coverage", actual: null, subjects: [] }),
+    two: () => captured.rules.map((rule: FakeRule) => (rule.id === 9 ? { ...rule, status: "breached", actual: 56.2 } : rule)),
+    gone: () => captured.rules.filter((rule: FakeRule) => rule.id !== 12),
+  };
+  return { ...captured, rules: rulesFor[variant]() };
+}
+
+if (values.drift !== "missing") {
+  serve("folioprism_drift", () => {
+    if (values.drift === "error") throw new Error("fake failure");
+    return values.drift === "bad-shape" ? { rules: "none" } : driftResult(values.drift);
+  });
+}
 
 await server.connect(new StdioServerTransport());

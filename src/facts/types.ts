@@ -97,6 +97,24 @@ export interface Health {
   warnings: string[];
 }
 
+/** A breached or unknown portfolio rule. Names, tickers and days only; no numbers. */
+export interface DriftRuleFact {
+  label: string;
+  recovering: boolean;
+  /** `stale_prices`, `low_coverage`, `no_data` for an unknown rule. */
+  reason: string | null;
+  overCapTickers: string[];
+  /** Whole ET days since the breach started; 0 on the day it began. Null unless breached. */
+  daysBreached: number | null;
+}
+
+export interface DriftFacts {
+  breached: DriftRuleFact[];
+  unknown: DriftRuleFact[];
+  inRange: number;
+  total: number;
+}
+
 export interface BriefFacts {
   generatedAt: string;
   date: string;
@@ -113,5 +131,7 @@ export interface BriefFacts {
   comparison: Comparison | null;
   /** Why there is no comparison, when that is not simply a first run. */
   comparisonNote: string | null;
+  /** Null when the drift tool is not available (prism-mcp before 0.4.0, FolioPrism before 1.4.0, or FolioPrism down). */
+  drift: DriftFacts | null;
   health: Health;
 }

@@ -3,7 +3,7 @@ import type { Config } from "../config.ts";
 import { businessDaysBetween, isWeekday } from "../facts/business-days.ts";
 import { etDate, etMinutes, latestSunday, weeklyDue } from "../facts/dates.ts";
 import { fundHoldingsWarning } from "../facts/health.ts";
-import type { DataQualityResult, PrismStatus, SignalPrismStatus } from "../mcp/schemas.ts";
+import type { DataQualityResult, DriftResult, PrismStatus, SignalPrismStatus } from "../mcp/schemas.ts";
 import { type Runs, WEEKLY_RUN_ID } from "../state/runs.ts";
 
 const POLL_WINDOW = { from: 7 * 60, to: 22 * 60 + 30 };
@@ -26,6 +26,8 @@ export interface Observation {
   status: PrismStatus | null;
   signal: SignalPrismStatus | null;
   quality: z.infer<typeof DataQualityResult> | null;
+  /** The drift rules, or why they could not be read; null when not asked (FolioPrism down or detail not percent). */
+  drift: { result: DriftResult } | { error: string } | null;
 }
 
 const check = (id: string, ok: boolean, failing: string, recovered: string, slow = false): CheckResult => ({
@@ -85,7 +87,7 @@ function weeklyCheck(runs: Runs, now: Date): CheckResult {
  */
 export function evaluate(observed: Observation, runs: Runs, config: Config, now: Date): CheckResult[] {
   const mcp = check("prism-mcp", observed.mcpUp, "prism-mcp is not starting or answering", "prism-mcp is answering again");
-  const { status, signal, quality } = observed;
+  const { status, signal, quality, drift } = observed;
   if (!observed.mcpUp || !status) return [mcp, weeklyCheck(runs, now)];
   const { watchdog, weekly } = config;
   return [
@@ -96,7 +98,14 @@ export function evaluate(observed: Observation, runs: Runs, config: Config, now:
     ...(signal ? [...pollCheck(signal, now, watchdog.pollStaleHours), ...parseCheck(signal, runs.lastParseErrorCount)] : []),
     weeklyCheck(runs, now),
     ...(quality ? [fundCheck(quality, weekly.fundHoldingsMaxDays, etDate(now))] : []),
+    ...(drift ? [driftCheck(drift)] : []),
   ];
+}
+
+/** The drift tool itself failing is a system failure; breaches are handled apart, in `driftTransitions`. */
+function driftCheck(drift: NonNullable<Observation["drift"]>): CheckResult {
+  const failing = "error" in drift ? `Drift check failed: ${drift.error}. Needs prism-mcp 0.4.0+ and FolioPrism 1.4.0+.` : "";
+  return check("drift-unavailable", !("error" in drift), failing, "Drift check is working again");
 }
 
 function fundCheck(quality: NonNullable<Observation["quality"]>, maxDays: number, today: string): CheckResult {

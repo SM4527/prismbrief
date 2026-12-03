@@ -23,6 +23,7 @@ const TOOLS = [
   "folioprism_stock_exposure",
   "signalprism_recent",
   "signalprism_clusters",
+  "folioprism_drift",
 ];
 
 const config = loadConfig();
@@ -61,6 +62,7 @@ try {
   await capture("folioprism_stock_exposure_absent", "folioprism_stock_exposure", { ticker: absent });
   await capture("signalprism_recent", "signalprism_recent", { days: 7, heldOnly: true });
   await capture("signalprism_clusters", "signalprism_clusters", { days: 30 });
+  await capture("folioprism_drift", "folioprism_drift");
 } finally {
   await client.close();
 }

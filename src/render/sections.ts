@@ -1,4 +1,4 @@
-import type { BriefFacts, ClusterFact, Comparison, Exposure, GapChange, RankChange, SignalFact } from "../facts/types.ts";
+import type { BriefFacts, ClusterFact, Comparison, DriftRuleFact, Exposure, GapChange, RankChange, SignalFact } from "../facts/types.ts";
 import { dayLabel, escapeMd, etTime, pct, pp, ppShown, usd } from "./format.ts";
 
 export const DISCLAIMER = "A personal research tool, not investment advice.";
@@ -114,6 +114,32 @@ export function exposureMoved(facts: BriefFacts, driftMinPp: string): string {
   }
   const gap = comparison.longGap ? " (longer gap than usual)" : "";
   return section(`How your exposure moved: changes since ${dayLabel(comparison.date)}${gap}`, comparisonLines(comparison, driftMinPp));
+}
+
+const DRIFT_REASONS: Record<string, string> = {
+  stale_prices: "prices are stale",
+  low_coverage: "look-through coverage is too low",
+  no_data: "no data",
+};
+
+const daysText = (days: number): string => (days === 0 ? "breached today" : `breached for ${days} ${days === 1 ? "day" : "days"}`);
+
+function breachedRule(rule: DriftRuleFact): string {
+  const over = rule.overCapTickers.length > 0 ? ` (${rule.overCapTickers.map(escapeMd).join(", ")} over the limit)` : "";
+  const parts = [`**${escapeMd(rule.label)}**${over}`, rule.daysBreached === null ? null : daysText(rule.daysBreached), rule.recovering ? "recovering" : null];
+  return `- ${parts.filter(Boolean).join(" · ")}`;
+}
+
+const unknownRule = (rule: DriftRuleFact): string =>
+  `- ${escapeMd(rule.label)}: unknown (${escapeMd(DRIFT_REASONS[rule.reason ?? ""] ?? rule.reason ?? "no reason given")})`;
+
+export function yourRules(facts: BriefFacts): string {
+  const title = "Your rules";
+  const { drift } = facts;
+  if (drift === null) return section(title, ["Drift rules are not available (needs prism-mcp 0.4.0+ and FolioPrism 1.4.0+)."]);
+  if (drift.total === 0) return section(title, ["No rules set in FolioPrism."]);
+  if (drift.inRange === drift.total) return section(title, ["All rules in range."]);
+  return section(title, [...drift.breached.map(breachedRule), ...drift.unknown.map(unknownRule), "", `${drift.inRange} of ${drift.total} rules in range.`]);
 }
 
 export function dataHealth(facts: BriefFacts): string {

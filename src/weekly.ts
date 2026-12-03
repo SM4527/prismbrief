@@ -10,6 +10,7 @@ import { weeklyPush, watchdogPush } from "./notify/format.ts";
 import { deliver, type Send, sendLogged } from "./notify/pushover.ts";
 import { renderBrief } from "./render/index.ts";
 import { writeAtomic } from "./state/atomic.ts";
+import { readDriftState } from "./state/drift.ts";
 import { withLock } from "./state/lock.ts";
 import { readRuns, type Runs, WEEKLY_RUN_ID, writeRuns } from "./state/runs.ts";
 import { latestBefore, saveSnapshot } from "./state/snapshots.ts";
@@ -30,11 +31,12 @@ const render = (facts: BriefFacts, config: Config) => renderBrief(facts, { versi
 
 async function build(config: Config, now: Date): Promise<Built> {
   const previous = await latestBefore(config.stateDir, etDate(now));
+  const driftState = await readDriftState(config.stateDir);
   const client = await connect(config).catch(() => {
     throw new Error(PRISM_MCP_DOWN);
   });
   try {
-    return await buildFacts(client, config, now, previous);
+    return await buildFacts(client, config, now, previous, driftState);
   } finally {
     await client.close();
   }

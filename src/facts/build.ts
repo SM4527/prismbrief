@@ -2,11 +2,13 @@ import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import type { Config } from "../config.ts";
 import * as mcp from "../mcp/client.ts";
 import { startupGuards } from "../mcp/guards.ts";
+import { type DriftState, emptyDriftState } from "../state/drift.ts";
 import type { Previous, Snapshot } from "../state/snapshots.ts";
 import { SNAPSHOT_VERSION } from "../state/snapshots.ts";
 import { etDate } from "./dates.ts";
 import { dec, str, strRecord } from "./decimal.ts";
 import { compare } from "./diff.ts";
+import { buildDriftFacts, readDrift } from "./drift.ts";
 import { exposureFor, joinExposure } from "./exposure.ts";
 import { buildHealth } from "./health.ts";
 import type { BriefFacts, ClusterFact, SignalFact } from "./types.ts";
@@ -56,10 +58,17 @@ function toSnapshot(date: string, folio: Folio): Snapshot {
  * Call the tools in a fixed order and compute every fact in code. An app that prism-mcp reports as
  * down gets empty sections; any validation failure throws, so there is never a partial brief.
  */
-export async function buildFacts(client: Client, config: Config, now: Date, previous: Previous): Promise<Built> {
+export async function buildFacts(
+  client: Client,
+  config: Config,
+  now: Date,
+  previous: Previous,
+  driftState: DriftState = emptyDriftState(),
+): Promise<Built> {
   const status = await startupGuards(client, config);
   const up = (name: string) => status.apps.some((app) => app.app === name && app.enabled && app.reachable);
   const folio = up("folioprism") ? await readFolio(client) : null;
+  const driftResult = folio ? await readDrift(client) : null;
   const signal = up("signalprism") ? await readSignal(client, config) : null;
   const date = etDate(now);
 
@@ -112,6 +121,7 @@ export async function buildFacts(client: Client, config: Config, now: Date, prev
     clusters: signal && clusterFacts,
     comparison,
     comparisonNote: folio ? previous.note : "FolioPrism did not answer; no comparison.",
+    drift: driftResult && buildDriftFacts(driftResult, driftState, now),
     health: buildHealth(folio?.quality ?? null, signal?.status ?? null, {
       maxDays: config.weekly.fundHoldingsMaxDays,
       todayEt: date,

@@ -4,6 +4,8 @@ Build **PrismBrief**, a scheduled local CLI that starts **prism-mcp** over stdio
 
 **Current phase:** released as v0.1.0 (milestones 0–4 plus 6). The local-model summary (milestone 5) was dropped; the brief is fully deterministic. Don't add a model call unless asked.
 
+**Drift alerts (v0.2.0):** the daily watchdog reads `folioprism_drift` (prism-mcp 0.4.0+, FolioPrism 1.4.0+) and pushes once on breach and once on recovery; the weekly brief has a "Your rules" section. Last-seen status is in `drift-status.json` in the state folder. PrismBrief never computes drift. Plan: `.notes/DRIFT_PLAN.md`.
+
 **v1 scope:** weekly brief, daily watchdog, Task Scheduler scripts. Macro (FRED), 8-K events, DocPrism and monthly briefs are v2. Don't build them unless asked.
 
 ## Privacy (mandatory)

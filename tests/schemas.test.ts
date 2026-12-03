@@ -5,6 +5,7 @@ import {
   AllocationViewResult,
   ClustersResult,
   DataQualityResult,
+  DriftResult,
   PrismStatus,
   RegionsViewResult,
   SectorsViewResult,
@@ -30,6 +31,7 @@ const SCHEMAS = [
   ["folioprism_prism_view_allocation", AllocationViewResult],
   ["folioprism_prism_view_sectors", SectorsViewResult],
   ["folioprism_prism_view_regions", RegionsViewResult],
+  ["folioprism_drift", DriftResult],
 ] as const;
 
 const files = readdirSync(DIR).filter((file) => file.endsWith(".json"));

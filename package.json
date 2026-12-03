@@ -1,6 +1,6 @@
 {
   "name": "prismbrief",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Weekly brief and daily watchdog built on prism-mcp.",
   "license": "MIT",
   "type": "module",

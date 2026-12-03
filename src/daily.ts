@@ -5,6 +5,7 @@ import { openLog, type RunLog } from "./log.ts";
 import {
   connect,
   folioprismDataQuality,
+  folioprismDrift,
   observeCalls,
   prismStatus,
   REQUIRED_TOOLS,
@@ -13,12 +14,14 @@ import {
 } from "./mcp/client.ts";
 import { isGraceCheck, realSleep, type Sleep, withGrace } from "./grace.ts";
 import { assertStack } from "./mcp/guards.ts";
-import { watchdogPush } from "./notify/format.ts";
+import { driftPush, watchdogPush } from "./notify/format.ts";
 import { deliver, type Send, sendLogged } from "./notify/pushover.ts";
+import { readDriftState, writeDriftState } from "./state/drift.ts";
 import { withLock } from "./state/lock.ts";
 import { readRuns, writeRuns } from "./state/runs.ts";
 import { evaluate, type Observation } from "./watchdog/checks.ts";
 import { decide } from "./watchdog/dedup.ts";
+import { driftTransitions } from "./watchdog/drift.ts";
 
 /** A dry run is a manual look; it never waits. */
 const noGrace = (config: Config): Config => ({ ...config, watchdog: { ...config.watchdog, graceMaxSec: 0 } });
@@ -40,15 +43,41 @@ async function observe(config: Config, log: RunLog): Promise<Observation> {
     assertStack(status, config);
     const up = (name: string) => status.apps.some((app) => app.app === name && app.enabled && app.reachable);
     const signal = up("signalprism") ? await signalprismStatus(client) : null;
-    const quality = up("folioprism") && status.detail === "percent" ? await folioprismDataQuality(client) : null;
-    return { mcpUp: true, status, signal, quality };
+    const folio = up("folioprism") && status.detail === "percent";
+    const quality = folio ? await folioprismDataQuality(client) : null;
+    const drift = folio ? await observeDrift(client, log) : null;
+    return { mcpUp: true, status, signal, quality, drift };
   } catch (error) {
     if (error instanceof ConfigError) throw error;
     log.line(`prism-mcp check failed: ${(error as Error).message}`);
-    return { mcpUp: false, status: null, signal: null, quality: null };
+    return { mcpUp: false, status: null, signal: null, quality: null, drift: null };
   } finally {
     await client?.close();
   }
+}
+
+/** Any drift failure (tool missing, app error, wrong shape) is reported by its own check, never as prism-mcp being down. */
+async function observeDrift(client: Client, log: RunLog): Promise<Observation["drift"]> {
+  try {
+    return { result: await folioprismDrift(client) };
+  } catch (error) {
+    const reason = (error as Error).message;
+    log.line(`drift failed: ${reason}`);
+    return { error: reason };
+  }
+}
+
+/**
+ * Push each rule that just breached, and each that just recovered, one push per kind per run. The stored state
+ * advances after the pushes, and not at all on a dry run or when the drift tool failed.
+ */
+async function driftWatch(config: Config, drift: Observation["drift"], now: Date, send: Send, log: RunLog, dryRun: boolean): Promise<void> {
+  if (!drift || "error" in drift) return;
+  const { breached, recovered, next } = driftTransitions(drift.result, await readDriftState(config.stateDir), now);
+  log.line(`drift: ${drift.result.rules.length} rules, ${breached.length} newly breached, ${recovered.length} recovered`);
+  if (breached.length > 0) await sendLogged(send, driftPush(breached, "breached", config.pushover.detail), log);
+  if (recovered.length > 0) await sendLogged(send, driftPush(recovered, "recovered", config.pushover.detail), log);
+  if (!dryRun) await writeDriftState(config.stateDir, next);
 }
 
 /**
@@ -85,6 +114,7 @@ async function watchdog(config: Config, options: DailyOptions, now: Date, send: 
   for (const result of results) log.line(`check ${result.id}: ${result.ok ? "ok" : "FAIL"}`);
   for (const id of suppressed) log.line(`push suppressed for ${id}: a weekly failure is open`);
   for (const { result, kind } of pushes) await sendLogged(send, watchdogPush(result.text, kind), log);
+  await driftWatch(config, observed.drift, now, send, log, options.dryRun);
   log.line(`done: ${results.filter((r) => !r.ok).length} failing, ${pushes.length} push(es)`);
   if (!options.dryRun) {
     const lastParseErrorCount = observed.signal?.parseErrorsTotal ?? runs.lastParseErrorCount;

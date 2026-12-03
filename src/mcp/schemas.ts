@@ -144,6 +144,34 @@ export const DataQualityResult = z.object({
   unavailableFunds: z.array(z.string()),
 });
 
+const DriftRule = z.object({
+  id: z.number().int(),
+  type: z.string(),
+  label: z.string(),
+  status: z.enum(["ok", "breached", "unknown"]),
+  reason: z.string().nullable(),
+  base: z.string(),
+  target: z.number(),
+  actual: z.number().nullable(),
+  lower: z.number().nullable(),
+  upper: z.number(),
+  recoveryMargin: z.number(),
+  marginClamped: z.boolean(),
+  recovering: z.boolean(),
+  subjects: z.array(z.object({ ticker: z.string(), pct: z.number(), overCap: z.boolean() })),
+});
+
+/** Percentages only. Calling the tool updates FolioPrism's stored drift status (derived state). */
+export const DriftResult = z.object({
+  asOf: z.string(),
+  priceTime: z.string().nullable(),
+  coveragePct: z.number().nullable(),
+  bandMode: z.string(),
+  rules: z.array(DriftRule),
+});
+
+export type DriftRule = z.infer<typeof DriftRule>;
+export type DriftResult = z.infer<typeof DriftResult>;
 export type PrismStatus = z.infer<typeof PrismStatus>;
 export type SignalPrismStatus = z.infer<typeof SignalPrismStatus>;
 export type StockExposure = z.infer<typeof StockExposureResult>;

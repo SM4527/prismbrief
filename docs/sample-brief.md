@@ -1,6 +1,7 @@
 > Sample brief rendered from test fixtures. The sample stacks had no insider buys this week, so the insider section comes from
 > the synthetic signals fixture (placeholder names and amounts); every other section comes from the sample stacks.
 > The previous week's snapshot is a hand-written fixture (tests/fixtures/previous-week.json), so the changes section is illustrative.
+> The single-stock cap breach is captured from the sample stack; the day it began is set by the test, so the days breached are illustrative.
 
 # PrismBrief · week to Sun Nov 29
 
@@ -36,6 +37,12 @@ Top look-through movers:
 - No sector or region gap changes ≥ 0.5 pp
 
 Mostly price moves unless you traded; look-through weights move with prices.
+
+## Your rules
+
+- **Single-stock cap** (AAPL over the limit) · breached for 3 days
+
+5 of 6 rules in range.
 
 ## Data health
 

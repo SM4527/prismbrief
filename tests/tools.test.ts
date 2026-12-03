@@ -59,6 +59,23 @@ describe("tool wrappers against the fake prism-mcp", () => {
     await expect(mcp.signalprismStatus(c)).rejects.toThrow("signalprism_status returned data in an unexpected shape at reachable");
   });
 
+  it("returns the captured drift breach, and an ok variant by default", async () => {
+    const breached = await mcp.folioprismDrift(await fake("--drift", "breached"));
+    expect(breached.rules.find((rule) => rule.status === "breached")).toMatchObject({ label: "Single-stock cap", subjects: [{ ticker: "AAPL", pct: 11.1937, overCap: true }] });
+    await client?.close();
+    expect((await mcp.folioprismDrift(await fake())).rules.every((rule) => rule.status === "ok")).toBe(true);
+  });
+
+  it("tells a drift tool error and a missing drift tool from a bad shape", async () => {
+    await expect(mcp.folioprismDrift(await fake("--drift", "error"))).rejects.toBeInstanceOf(mcp.ToolError);
+    await client?.close();
+    await expect(mcp.folioprismDrift(await fake("--drift", "missing"))).rejects.toThrow("missing tool: folioprism_drift; needs prism-mcp 0.4.0");
+    await client?.close();
+    const bad = mcp.folioprismDrift(await fake("--drift", "bad-shape"));
+    await expect(bad).rejects.toThrow("folioprism_drift returned data in an unexpected shape at asOf");
+    await expect(bad).rejects.not.toBeInstanceOf(mcp.ToolError);
+  });
+
   it("stops when signalprism_status is missing", async () => {
     const c = await fake("--scenario", "no-signalprism-status");
     await expect(mcp.requireTools(c, ["signalprism_status"])).rejects.toThrow("missing tool: signalprism_status");
