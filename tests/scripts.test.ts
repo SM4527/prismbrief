@@ -2,8 +2,11 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { REPO_ROOT } from "../src/paths.ts";
+
+// PowerShell cold start on Windows CI can exceed the 5s default.
+vi.setConfig({ testTimeout: 30_000 });
 
 const cli = path.join(REPO_ROOT, "dist", "cli.js");
 const register = path.join(REPO_ROOT, "scripts", "register-tasks.ps1");
