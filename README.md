@@ -46,7 +46,7 @@ Drift needs prism-mcp 0.4.0+ and FolioPrism 1.4.0+. PrismBrief only reads the re
 - **Percent only.** At start-up PrismBrief checks that prism-mcp reports detail level `percent` and exits with code 2 otherwise. No dollar amounts of your portfolio appear in briefs, snapshots, logs or pushes. Public insider amounts from SignalPrism (such as the value of a purchase) are shown.
 - **Files stay local.** Briefs, snapshots (percentages and tickers only, last 12) and logs are written to folders outside the repo. Logs hold run type, tool names, durations and check results, never tool results, brief text or holdings.
 - **Pushover is an outside service.** `pushover.detail` is `counts` (default), `tickers` or `detail`. With `tickers` or `detail`, tickers and your exposure percentages leave this machine; consider Pushover's end-to-end encryption. Failures are high priority, never emergency. Tokens come only from environment variables.
-- A pre-push scan (`npm run privacy-scan`) blocks personal config, state, logs and secrets. The personal stack ports appear once, in the table under Setup, and nowhere else in this repo.
+- A pre-push scan (`npm run privacy-scan`) blocks personal config, state, logs and secrets. Enable the hook once per clone with `git config core.hooksPath .githooks`. The personal stack ports appear once, in the table under Setup, and nowhere else in this repo.
 
 ## Setup
 
@@ -62,7 +62,7 @@ Needs Node 24, a built [prism-mcp](https://github.com/SM4527/prism-mcp) next to 
 
 ### Sample stack (quick start)
 
-```
+```bash
 npm install
 npm run build
 node dist/cli.js run weekly --dry-run
@@ -74,7 +74,7 @@ node dist/cli.js run weekly --dry-run
 2. For pushes, create a Pushover application and set `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY` as user environment variables, or keep them in an env file outside the repo and pass it with `-EnvFile` in the next step. Set `pushover.enabled` in the config.
 3. Register the one daily task (default 20:10 local time, only while you are logged on, run as soon as possible after a missed start):
 
-```
+```powershell
 npm run build
 powershell -File scripts\register-tasks.ps1 -ConfigPath C:\path\outside\repo\prismbrief.json [-EnvFile C:\path\outside\repo\.env] [-At 20:10]
 powershell -File scripts\unregister-tasks.ps1     # remove it
@@ -138,7 +138,12 @@ Keys and defaults live in `src/config.ts`. Unknown keys are refused. Minimal exa
 
 ## Checks
 
-`npm test`, `npm run lint`, `npm run build`, `npm run privacy-scan`.
+```bash
+npm test
+npm run lint
+npm run build
+npm run privacy-scan
+```
 
 ## Possible later
 
