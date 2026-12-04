@@ -27,7 +27,7 @@ flowchart LR
 
 ### Tech stack
 
-TypeScript (strict) on Node 24, the MCP TypeScript SDK, `zod`, `decimal.js` and Vitest. No database, no web framework, no Docker. Scheduling is Windows Task Scheduler through PowerShell scripts.
+TypeScript (strict) on Node 24, the MCP TypeScript SDK, `zod`, `decimal.js` and Vitest. No database, no web framework, no Docker. Scheduling uses Windows Task Scheduler via the included PowerShell scripts; on macOS and Linux, set up `cron` or a `systemd` timer yourself (see [Setup](#setup-personal-stack-scheduling)).
 
 ## What's in a brief
 
