@@ -14,8 +14,8 @@ const lookup = async (ticker: string) => (ticker === held.ticker ? held : { ...a
 describe("joinExposure states", () => {
   it("found gives the percentage and the funds", async () => {
     const result = await joinExposure([{ ticker: "AAPL", heldVia: "direct" }], lookup);
-    expect(result.get("AAPL")).toMatchObject({ state: "top50", pct: "11.3047" });
-    expect(result.get("AAPL")).toMatchObject({ viaFunds: [{ ticker: "AAPL", pct: "6.2287" }, { ticker: "QQQ" }, { ticker: "VTI" }, { ticker: "FXAIX" }] });
+    expect(result.get("AAPL")).toMatchObject({ state: "top50", pct: "11.1562" });
+    expect(result.get("AAPL")).toMatchObject({ viaFunds: [{ ticker: "AAPL", pct: "6.0417" }, { ticker: "QQQ" }, { ticker: "VTI" }, { ticker: "FXAIX" }] });
   });
 
   it("not found but held is below the top 50", async () => {

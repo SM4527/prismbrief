@@ -72,7 +72,8 @@ export async function buildFacts(
   const signal = up("signalprism") ? await readSignal(client, config) : null;
   const date = etDate(now);
 
-  const signals = [...(signal?.recent.signals ?? [])].sort((a, b) => b.score - a.score);
+  const allSignals = signal?.recent.signals ?? [];
+  const signals = allSignals.filter((s) => !s.round_trip).sort((a, b) => b.score - a.score);
   const clusters = signal?.clusters.clusters ?? [];
   const candidates = [...signals, ...clusters].map((item) => ({ ticker: item.ticker, heldVia: item.held_via }));
   const found = folio ? await joinExposure(candidates, (ticker) => mcp.folioprismStockExposure(client, ticker)) : new Map();
@@ -118,6 +119,7 @@ export async function buildFacts(
     clusterDays: config.weekly.clusterDays,
     signals: signal && signalFacts,
     signalsTruncated: signal?.recent.truncated ?? false,
+    roundTripsExcluded: allSignals.length - signals.length,
     clusters: signal && clusterFacts,
     comparison,
     comparisonNote: folio ? previous.note : "FolioPrism did not answer; no comparison.",

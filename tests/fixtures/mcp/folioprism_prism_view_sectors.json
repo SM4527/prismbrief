@@ -4,21 +4,21 @@
       "portfolio": {
         "leaves": {
           "basicMaterials": 1.2,
-          "consumerCyclical": 8.2,
+          "consumerCyclical": 8.3,
           "financialServices": 7.2,
           "realEstate": 1.1,
           "communicationServices": 8,
-          "energy": 3.4,
-          "industrials": 6.4,
-          "technology": 49.2,
+          "energy": 3.5,
+          "industrials": 6.5,
+          "technology": 48.8,
           "consumerDefensive": 5.7,
-          "healthcare": 8.2,
+          "healthcare": 8.3,
           "utilities": 1.4
         },
         "groups": {
-          "cyclical": 17.7,
-          "sensitive": 67,
-          "defensive": 15.3
+          "cyclical": 17.8,
+          "sensitive": 66.8,
+          "defensive": 15.4
         },
         "notClassified": 0
       },

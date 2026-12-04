@@ -5,7 +5,7 @@
 
 # PrismBrief · week to Sun Nov 29
 
-**SAMPLE** · My Portfolio · FolioPrism prices as of 2026-12-03 08:06 ET · SignalPrism last good poll 2026-11-29 12:54 ET
+**SAMPLE** · My Portfolio · FolioPrism prices as of 2026-12-04 18:27 ET · SignalPrism last good poll 2026-12-04 12:25 ET
 
 ## Insider buys in what you hold
 
@@ -14,26 +14,26 @@
   Your exposure: held, below top 50
 - **AAPL** APPLE INC · Example Insider A (synthetic) (DIRECTOR) · bought $180,000 on 2026-11-24
   insider's stake +12.5% · score 4 (Director +1, $100K+ +1, Stake +10% +1, Held directly +1) · [filing](https://www.sec.gov/Archives/example-1) · held directly
-  Your exposure: 11.3% of portfolio · direct 6.2% · via QQQ 2.0%, VTI 1.6%, FXAIX 1.5%
+  Your exposure: 11.2% of portfolio · direct 6.0% · via QQQ 2.0%, VTI 1.6%, FXAIX 1.5%
 
 ## Clusters (last 30 days)
 
-- **ACMR** ACME ROBOTICS CORP · 3 insiders · $86,650 total · 2026-11-02 to 2026-11-16
+- **ACMR** ACME ROBOTICS CORP · 3 insiders · $86,650 total · 2026-11-09 to 2026-11-23
   Your exposure: not held · on your watchlist
 
 ## How your exposure moved: changes since Sun Nov 22
 
 Top look-through movers:
 - NVDA: 4.5% to 4.9% (+0.4 pp)
-- AAPL: 11.0% to 11.3% (+0.3 pp)
-- MSFT: 8.6% to 8.8% (+0.2 pp)
+- MSFT: 8.6% to 8.4% (−0.2 pp)
+- AAPL: 11.0% to 11.2% (+0.2 pp)
 - AMZN: 2.7% to 2.8% (+0.1 pp)
 - Entered top 25: PEP (#27 → #25)
 - Left top 25: MRK (#24 → #26)
 - Entered top 50: ABBV (new → #50)
 - Left top 50: OLDCO (synthetic) (#48 → out)
 - Climbing: QCOM #41 → #34, HD #35 → #29
-- Top-10 concentration: 37.2% to 38.3% (+1.1 pp)
+- Top-10 concentration: 37.2% to 37.9% (+0.7 pp)
 - No sector or region gap changes ≥ 0.5 pp
 
 Mostly price moves unless you traded; look-through weights move with prices.
@@ -46,7 +46,7 @@ Mostly price moves unless you traded; look-through weights move with prices.
 
 ## Data health
 
-- Prices as of 2026-12-03 08:06 ET
+- Prices as of 2026-12-04 18:27 ET
 - Oldest fund holdings: VTI (2026-06-30)
 - Equity look-through coverage: 99.8%
 - Look-through coverage (whole portfolio): 89.3%

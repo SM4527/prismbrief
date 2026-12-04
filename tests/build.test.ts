@@ -42,7 +42,13 @@ describe("buildFacts", () => {
     const { facts } = await build(["--scenario", "signals"]);
     expect(facts.signals?.map((s) => [s.ticker, s.score])).toEqual([["ZETA", 5], ["AAPL", 4]]);
     expect(facts.signals?.[0]?.exposure).toEqual({ state: "below-top50" });
-    expect(facts.signals?.[1]?.exposure).toMatchObject({ state: "top50", pct: "11.3047" });
+    expect(facts.signals?.[1]?.exposure).toMatchObject({ state: "top50", pct: "11.1562" });
+  });
+
+  it("never counts a round-trip signal as a buy", async () => {
+    const { facts } = await build(["--scenario", "round-trip"]);
+    expect(facts.signals?.map((s) => s.ticker)).toEqual(["AAPL"]);
+    expect(facts.roundTripsExcluded).toBe(1);
   });
 
   it("compares with the previous snapshot and names its date", async () => {

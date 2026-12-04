@@ -1,0 +1,51 @@
+{
+  "as_of": "2026-11-29 13:15 ET",
+  "filters": {
+    "days": 7,
+    "min_score": 0,
+    "role": null,
+    "held_only": true,
+    "watched_only": true,
+    "include_plan": false,
+    "include_round_trips": true
+  },
+  "count": 2,
+  "truncated": false,
+  "signals": [
+    {
+      "ticker": "AAPL",
+      "company": "APPLE INC",
+      "insiders": ["Example Insider A (synthetic)"],
+      "role": "DIRECTOR",
+      "value_usd": "180000",
+      "pct_increase": "12.5",
+      "new_position": false,
+      "txn_date": "2026-11-24",
+      "filed_at": "2026-11-25",
+      "score": 4,
+      "score_parts": [{ "label": "Director", "points": 1 }],
+      "badges": [],
+      "held_via": "direct",
+      "sec_url": "https://www.sec.gov/Archives/example-1",
+      "round_trip": false
+    },
+    {
+      "ticker": "MSFT",
+      "company": "MICROSOFT CORP",
+      "insiders": ["Example Insider C (synthetic)"],
+      "role": "CEO",
+      "value_usd": "500000",
+      "pct_increase": null,
+      "new_position": true,
+      "txn_date": "2026-11-24",
+      "filed_at": "2026-11-25",
+      "score": 9,
+      "score_parts": [{ "label": "CEO", "points": 3 }],
+      "badges": [],
+      "held_via": "direct",
+      "sec_url": "https://www.sec.gov/Archives/example-3",
+      "round_trip": true,
+      "sold_same_day_shares": "2000"
+    }
+  ]
+}

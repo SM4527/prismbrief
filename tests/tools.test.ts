@@ -61,7 +61,7 @@ describe("tool wrappers against the fake prism-mcp", () => {
 
   it("returns the captured drift breach, and an ok variant by default", async () => {
     const breached = await mcp.folioprismDrift(await fake("--drift", "breached"));
-    expect(breached.rules.find((rule) => rule.status === "breached")).toMatchObject({ label: "Single-stock cap", subjects: [{ ticker: "AAPL", pct: 11.1937, overCap: true }] });
+    expect(breached.rules.find((rule) => rule.status === "breached")).toMatchObject({ label: "Single-stock cap", subjects: [{ ticker: "AAPL", pct: 11.1562, overCap: true }] });
     await client?.close();
     expect((await mcp.folioprismDrift(await fake())).rules.every((rule) => rule.status === "ok")).toBe(true);
   });

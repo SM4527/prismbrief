@@ -128,6 +128,8 @@ export interface BriefFacts {
   /** Null when SignalPrism did not answer. */
   signals: SignalFact[] | null;
   signalsTruncated: boolean;
+  /** Signals SignalPrism flagged `round_trip`; left out of `signals`. */
+  roundTripsExcluded: number;
   clusters: ClusterFact[] | null;
   /** Null on a first run, when no earlier snapshot is comparable, or when FolioPrism did not answer. */
   comparison: Comparison | null;

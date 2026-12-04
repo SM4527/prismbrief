@@ -91,7 +91,7 @@ describe("driftPush", () => {
   });
 
   it("detail: numbers, with 'limit' for caps and a band for asset classes", () => {
-    expect(driftPush([cap], "breached", "detail").message).toBe("1 portfolio rule breached: Single-stock cap (AAPL 11.19% vs limit 10.00%). Open FolioPrism.");
+    expect(driftPush([cap], "breached", "detail").message).toBe("1 portfolio rule breached: Single-stock cap (AAPL 11.16% vs limit 10.00%). Open FolioPrism.");
     expect(driftPush([breachedAssetClass], "breached", "detail").message).toBe("1 portfolio rule breached: US stocks (87.30%, band 82.00–92.00%). Open FolioPrism.");
     const sector = { ...rule(9), status: "breached" as const, actual: 56.2 };
     expect(driftPush([sector], "breached", "detail").message).toContain("Technology (56.20% vs limit 55.00%)");
@@ -101,7 +101,7 @@ describe("driftPush", () => {
   it("lists every over-limit ticker of a single-stock rule", () => {
     const many = { ...cap, subjects: [...cap.subjects, { ticker: "MSFT", pct: 10.5, overCap: true }, { ticker: "NVDA", pct: 9.9, overCap: false }] };
     expect(driftPush([many], "breached", "tickers").message).toContain("Single-stock cap (AAPL, MSFT)");
-    expect(driftPush([many], "breached", "detail").message).toContain("AAPL 11.19% vs limit 10.00%, MSFT 10.50% vs limit 10.00%");
+    expect(driftPush([many], "breached", "detail").message).toContain("AAPL 11.16% vs limit 10.00%, MSFT 10.50% vs limit 10.00%");
   });
 });
 

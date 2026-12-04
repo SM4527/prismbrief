@@ -60,6 +60,7 @@ const facts = (overrides: Partial<BriefFacts> = {}): BriefFacts => ({
   clusterDays: 30,
   signals: [signal()],
   signalsTruncated: false,
+  roundTripsExcluded: 0,
   clusters: [cluster],
   comparison,
   comparisonNote: null,
@@ -178,6 +179,8 @@ describe("renderBrief", () => {
 
   it("covers empty and missing sections", () => {
     expect(render({ signals: [] })).toContain("No qualifying buys this week.");
+    expect(render({ signals: [] })).not.toContain("round-trip");
+    expect(render({ signals: [], roundTripsExcluded: 2 })).toContain("2 round-trip trades (bought and sold the same day) not counted as buys.");
     expect(render({ clusters: [] })).toContain("No active clusters.");
     const down = render({ signals: null, clusters: null });
     expect(down.match(/SignalPrism did not answer\./g)).toHaveLength(2);

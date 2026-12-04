@@ -15,6 +15,7 @@ const AppStatus = z.object({
   tools: z.array(z.string()),
   lastPoll: z.string().nullable().optional(),
   pausedUntil: z.string().nullable().optional(),
+  parseErrors: z.number().int().nullable().optional(),
 });
 
 export const PrismStatus = z.object({
@@ -53,6 +54,8 @@ const Signal = z.object({
   badges: z.array(z.string()),
   held_via: heldVia,
   sec_url: z.string(),
+  /** prism-mcp 0.5.0+: bought and sold the same day; never counted as a buy. */
+  round_trip: z.boolean().optional(),
 });
 
 export const SignalsResult = z.object({

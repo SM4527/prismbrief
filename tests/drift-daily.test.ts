@@ -105,7 +105,7 @@ describe("drift pushes from the daily watchdog", () => {
     for (const [detail, text] of [
       ["counts", "1 portfolio rule breached. Open FolioPrism."],
       ["tickers", "1 portfolio rule breached: Single-stock cap (AAPL). Open FolioPrism."],
-      ["detail", "1 portfolio rule breached: Single-stock cap (AAPL 11.19% vs limit 10.00%). Open FolioPrism."],
+      ["detail", "1 portfolio rule breached: Single-stock cap (AAPL 11.16% vs limit 10.00%). Open FolioPrism."],
     ] as const) {
       await rm(path.join(state(), "drift-status.json"), { force: true });
       expect((await days(["breached"], detail)).drift.map((p) => p.message)).toEqual([text]);

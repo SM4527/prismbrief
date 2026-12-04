@@ -3,9 +3,9 @@
     "allocation": {
       "portfolio": {
         "cash": 0.2,
-        "usStock": 87.3,
+        "usStock": 87.2,
         "nonUsStock": 2.2,
-        "bond": 10.3,
+        "bond": 10.4,
         "other": 0
       },
       "benchmark": {

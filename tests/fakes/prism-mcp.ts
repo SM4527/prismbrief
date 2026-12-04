@@ -1,7 +1,7 @@
 /**
  * Fake prism-mcp: a stdio MCP server serving the fixtures in tests/fixtures/mcp. Run by Node's built-in type stripping.
  * Options: --stack sample|personal, --detail percent|full, --config (accepted, ignored),
- * --scenario signals|null-poll|app-unreachable|no-signalprism-status|bad-shape|tool-error,
+ * --scenario signals|round-trip|null-poll|app-unreachable|no-signalprism-status|bad-shape|tool-error,
  * --drift ok (default)|breached|recovering|unknown|two|gone|error|missing|bad-shape.
  * The drift variants are derived from the captured breach (folioprism_drift.json): rule 12 is the single-stock cap.
  */
@@ -27,6 +27,7 @@ const load = (name: string) => JSON.parse(readFileSync(path.join(FIXTURES, `${na
 
 const scenarioFile: Record<string, string> = {
   signals: "synthetic_signalprism_recent.with_signals",
+  "round-trip": "synthetic_signalprism_recent.round_trip",
   "null-poll": "synthetic_signalprism_status.null_poll",
   "app-unreachable": "synthetic_prism_status.app_unreachable",
 };

@@ -1,5 +1,5 @@
 {
-  "pricesAsOf": "2026-12-03T13:06:25.000Z",
+  "pricesAsOf": "2026-12-04T23:27:43.000Z",
   "staleTickers": [],
   "unpricedTickers": [],
   "oldestFundHoldings": {
@@ -8,8 +8,8 @@
   },
   "staleFundHoldings": [],
   "benchmarkHoldingsAsOf": "2026-06-30",
-  "lookThroughPct": 89.3468,
-  "fundCoveredPct": 88.0249,
-  "equityLookThroughPct": 99.8118,
+  "lookThroughPct": 89.2646,
+  "fundCoveredPct": 87.9704,
+  "equityLookThroughPct": 99.8109,
   "unavailableFunds": []
 }

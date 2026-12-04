@@ -45,6 +45,20 @@ describe("fixtures", () => {
     expect(schema!.safeParse(JSON.parse(readFileSync(path.join(DIR, file), "utf8"))).success).toBe(true);
   });
 
+  it("every tool PrismBrief captures has a schema and a fixture", () => {
+    const script = readFileSync(path.join(REPO_ROOT, "scripts", "capture-fixtures.ts"), "utf8");
+    const tools = [...script.slice(script.indexOf("const TOOLS"), script.indexOf("];")).matchAll(/"([a-z_]+)"/g)].map((m) => m[1]!);
+    for (const tool of tools) {
+      expect(files.some((file) => base(file).startsWith(tool) && schemaFor(file)), tool).toBe(true);
+    }
+  });
+
+  it("round_trip is optional: a signal without it still parses", () => {
+    const recent = JSON.parse(readFileSync(path.join(DIR, "synthetic_signalprism_recent.with_signals.json"), "utf8"));
+    expect(recent.signals[0].round_trip).toBeUndefined();
+    expect(SignalsResult.safeParse(recent).success).toBe(true);
+  });
+
   it("a corrupted fixture fails", () => {
     const status = JSON.parse(readFileSync(path.join(DIR, "prism_status.json"), "utf8"));
     status.detail = "everything";

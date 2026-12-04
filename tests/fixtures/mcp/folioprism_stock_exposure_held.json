@@ -2,27 +2,27 @@
   "found": true,
   "ticker": "AAPL",
   "name": "Apple Inc.",
-  "portfolioPct": 11.3047,
+  "portfolioPct": 11.1562,
   "viaFunds": [
     {
       "ticker": "AAPL",
       "name": "Direct Holding",
-      "portfolioPct": 6.2287
+      "portfolioPct": 6.0417
     },
     {
       "ticker": "QQQ",
       "name": "Invesco QQQ Trust",
-      "portfolioPct": 1.9781
+      "portfolioPct": 1.9995
     },
     {
       "ticker": "VTI",
       "name": "Vanguard Total Stock Market ETF",
-      "portfolioPct": 1.6321
+      "portfolioPct": 1.6411
     },
     {
       "ticker": "FXAIX",
       "name": "Fidelity 500 Index Fund",
-      "portfolioPct": 1.4658
+      "portfolioPct": 1.4739
     }
   ]
 }

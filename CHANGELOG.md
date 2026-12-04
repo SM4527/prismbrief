@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2
+
+Preventive compatibility with prism-mcp 0.5.0 to 0.5.2 and SignalPrism 0.3.2. Brief behaviour is unchanged, except round trips.
+
+- Fixtures recaptured from prism-mcp 0.5.2 against the sample stacks. New optional fields are accepted (`round_trip` on signals, `parseErrors` in `prism_status`); nothing new is required, so older prism-mcp versions still work.
+- A signal with `round_trip: true` is never counted as a buy. It is left out of the brief and the push counts, and the insider-buys section says how many were not counted. SignalPrism 0.3.2 already hides them by default.
+- Contract test: every captured tool has a schema and a fixture, and a signal without the new fields still parses.
+- `docs/sample-brief.md` regenerated from the new fixtures (dates and prices only).
+
 ## 0.2.1
 
 - The coverage warning now uses equity look-through coverage (`equityLookThroughPct`, prism-mcp 0.4.1+ and FolioPrism 1.4.0+) against `weekly.minLookThroughPct` (60). Null means no stocks held and never warns. If the field is missing, the old whole-portfolio check runs and its warning ends with "(equity coverage needs prism-mcp 0.4.1+ and FolioPrism 1.4.0+)".

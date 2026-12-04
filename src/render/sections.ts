@@ -52,9 +52,11 @@ function signalRow(signal: SignalFact): string {
 export function insiderBuys(facts: BriefFacts): string {
   const title = "Insider buys in what you hold";
   if (facts.signals === null) return section(title, ["SignalPrism did not answer."]);
-  if (facts.signals.length === 0) return section(title, ["No qualifying buys this week."]);
+  const n = facts.roundTripsExcluded;
+  const roundTrips = n > 0 ? ["", `${n} round-trip ${n === 1 ? "trade" : "trades"} (bought and sold the same day) not counted as buys.`] : [];
+  if (facts.signals.length === 0) return section(title, ["No qualifying buys this week.", ...roundTrips]);
   const truncated = facts.signalsTruncated ? ["", "The list was truncated; lower-scored signals are not shown."] : [];
-  return section(title, [...facts.signals.map(signalRow), ...truncated]);
+  return section(title, [...facts.signals.map(signalRow), ...truncated, ...roundTrips]);
 }
 
 function clusterRow(cluster: ClusterFact): string {

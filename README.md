@@ -48,7 +48,7 @@ Drift needs prism-mcp 0.4.0+ and FolioPrism 1.4.0+. PrismBrief only reads the re
 ## Prerequisites
 
 - Node 24+.
-- A built [prism-mcp](https://github.com/SM4527/prism-mcp): 0.4.1+ for equity coverage and drift, and 0.4.3+ if your SignalPrism is 0.3.0 or newer.
+- A built [prism-mcp](https://github.com/SM4527/prism-mcp): 0.4.1+ for equity coverage and drift, and 0.4.3+ if your SignalPrism is 0.3.0 or newer. Tested with prism-mcp 0.5.2 and SignalPrism 0.3.2.
 - FolioPrism 1.4.0+ running.
 - SignalPrism running. It is required, not optional: PrismBrief calls `signalprism_status`, `signalprism_recent` and `signalprism_clusters`, and stops with a "missing tool" error if prism-mcp does not offer them.
 

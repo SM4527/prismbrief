@@ -14,7 +14,8 @@
         "folioprism_top_stocks",
         "folioprism_stock_exposure",
         "folioprism_fund_overlap",
-        "folioprism_data_quality"
+        "folioprism_data_quality",
+        "folioprism_drift"
       ]
     },
     {
@@ -23,8 +24,9 @@
       "baseUrl": "http://127.0.0.1:8500",
       "stack": "sample",
       "reachable": true,
-      "lastPoll": "2026-11-29 12:54 ET",
+      "lastPoll": "2026-12-04 12:25 ET",
       "pausedUntil": null,
+      "parseErrors": 2,
       "tools": [
         "signalprism_recent",
         "signalprism_clusters",
