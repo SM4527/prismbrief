@@ -2,6 +2,7 @@
  * Fake prism-mcp: a stdio MCP server serving the fixtures in tests/fixtures/mcp. Run by Node's built-in type stripping.
  * Options: --stack sample|personal, --detail percent|full, --config (accepted, ignored),
  * --scenario signals|round-trip|null-poll|app-unreachable|no-signalprism-status|bad-shape|tool-error,
+ * --exposure ok (default)|bad-shape (exposure data in the wrong shape),
  * --drift ok (default)|breached|recovering|unknown|two|gone|error|missing|bad-shape.
  * The drift variants are derived from the captured breach (folioprism_drift.json): rule 12 is the single-stock cap.
  */
@@ -18,6 +19,7 @@ const { values } = parseArgs({
     detail: { type: "string", default: "percent" },
     scenario: { type: "string" },
     drift: { type: "string", default: "ok" },
+    exposure: { type: "string", default: "ok" },
     config: { type: "string" },
   },
 });
@@ -67,6 +69,7 @@ serve("folioprism_prism_view", ({ section }) => load(`folioprism_prism_view_${se
 serve(
   "folioprism_stock_exposure",
   ({ ticker }) => {
+    if (values.exposure === "bad-shape") return { found: true, ticker, portfolioPct: "high" };
     const held = load("folioprism_stock_exposure_held");
     return ticker.toUpperCase() === held.ticker ? held : { ...load("folioprism_stock_exposure_absent"), ticker };
   },

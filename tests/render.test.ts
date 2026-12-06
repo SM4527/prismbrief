@@ -146,6 +146,10 @@ describe("renderBrief", () => {
     expect(renderBrief(facts({ comparison: { ...comparison, sectorGaps: [] } }), { version: "v", driftMinPp: "0.75" })).toContain("≥ 0.75 pp");
   });
 
+  it("says when exposure could not be read this week", () => {
+    expect(render({ signals: [signal({ exposure: { state: "unavailable" } })] })).toContain("Your exposure: exposure unavailable this week");
+  });
+
   it("shows a tiny positive exposure as <0.1%", () => {
     const text = render({ signals: [signal({ exposure: { state: "top50", pct: "0.04", viaFunds: [{ ticker: "VTI", pct: "0.04" }] } })] });
     expect(text).toContain("<0.1% of portfolio · via VTI <0.1%");

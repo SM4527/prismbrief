@@ -45,6 +45,23 @@ describe("buildFacts", () => {
     expect(facts.signals?.[1]?.exposure).toMatchObject({ state: "top50", pct: "11.1562" });
   });
 
+  it("degrades only exposure on a schema mismatch in that tool and flags it in Data health", async () => {
+    const { facts, snapshot } = await build(["--scenario", "signals", "--exposure", "bad-shape"]);
+    expect(facts.signals?.map((s) => s.exposure)).toEqual([{ state: "unavailable" }, { state: "unavailable" }]);
+    expect(facts.health.warnings).toContain(
+      "folioprism_stock_exposure returned data in an unexpected shape at portfolioPct; exposure unavailable this week.",
+    );
+    expect(snapshot?.top50.length).toBeGreaterThan(0);
+    expect(facts.health.folioprism).not.toBeNull();
+  });
+
+  it("degrades only drift on a schema mismatch in that tool and flags it in Data health", async () => {
+    const { facts } = await build(["--drift", "bad-shape"]);
+    expect(facts.drift).toBeNull();
+    expect(facts.health.warnings).toContain("folioprism_drift returned data in an unexpected shape at asOf; drift unavailable this week.");
+    expect(facts.comparisonNote).toBeNull();
+  });
+
   it("never counts a round-trip signal as a buy", async () => {
     const { facts } = await build(["--scenario", "round-trip"]);
     expect(facts.signals?.map((s) => s.ticker)).toEqual(["AAPL"]);

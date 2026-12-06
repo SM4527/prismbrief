@@ -9,7 +9,9 @@ export type Exposure =
   | { state: "top50"; pct: string; viaFunds: { ticker: string; pct: string }[] }
   | { state: "below-top50" }
   | { state: "not-held" }
-  | { state: "not-looked-up" };
+  | { state: "not-looked-up" }
+  /** The exposure tool answered in a shape PrismBrief does not understand. */
+  | { state: "unavailable" };
 
 export interface SignalFact {
   ticker: string | null;

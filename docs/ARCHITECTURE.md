@@ -24,7 +24,7 @@ flowchart LR
 ```
 
 - **MCP-only data access.** PrismBrief starts prism-mcp over stdio as an MCP client and calls its tools in a fixed order. It never calls the apps' HTTP APIs and never opens their databases.
-- **Deterministic math, strict validation.** Every result is read through `zod` schemas; every number, percentage-point difference and ranking is computed with `decimal.js`. The same inputs give the same brief. A schema failure fails the run; it never produces a partial or guessed brief.
+- **Deterministic math, strict validation.** Every result is read through `zod` schemas; every number, percentage-point difference and ranking is computed with `decimal.js`. The same inputs give the same brief. A schema failure in a core tool fails the run; it never produces a guessed brief. A schema failure in the exposure or drift tool degrades only that section ("exposure unavailable this week", "drift not available") and is flagged in Data health.
 - **Market-aware calendar.** All time maths uses `America/New_York`, with a static NYSE holiday list for 2025 to 2030.
 
 ### Related apps

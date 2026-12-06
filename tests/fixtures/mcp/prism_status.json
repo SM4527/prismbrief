@@ -24,7 +24,7 @@
       "baseUrl": "http://127.0.0.1:8500",
       "stack": "sample",
       "reachable": true,
-      "lastPoll": "2026-12-04 12:25 ET",
+      "lastPoll": "2026-12-05 21:10 ET",
       "pausedUntil": null,
       "parseErrors": 2,
       "tools": [

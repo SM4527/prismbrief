@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { joinExposure, MAX_EXPOSURE_CALLS } from "../src/facts/exposure.ts";
+import { joinExposure, joinExposureOrUnavailable, MAX_EXPOSURE_CALLS } from "../src/facts/exposure.ts";
+import { SchemaError } from "../src/mcp/client.ts";
 import { StockExposureResult } from "../src/mcp/schemas.ts";
 import { REPO_ROOT } from "../src/paths.ts";
 
@@ -18,6 +19,13 @@ describe("joinExposure states", () => {
     expect(result.get("AAPL")).toMatchObject({ viaFunds: [{ ticker: "AAPL", pct: "6.0417" }, { ticker: "QQQ" }, { ticker: "VTI" }, { ticker: "FXAIX" }] });
   });
 
+  it("accepts the FolioPrism 1.5.0 shape: a ranked ticker whose funds have no name", async () => {
+    const ranked = fixture("folioprism_stock_exposure_ranked");
+    expect(ranked.viaFunds?.every((fund) => fund.name === undefined)).toBe(true);
+    const result = await joinExposure([{ ticker: "PFE", heldVia: "funds" }], async () => ranked);
+    expect(result.get("PFE")).toMatchObject({ state: "top50", pct: "0.1044", viaFunds: [{ ticker: "VTI", pct: "0.053" }, { ticker: "FXAIX" }] });
+  });
+
   it("not found but held is below the top 50", async () => {
     const result = await joinExposure([{ ticker: "PFE", heldVia: "funds" }], lookup);
     expect(result.get("PFE")).toEqual({ state: "below-top50" });
@@ -26,6 +34,33 @@ describe("joinExposure states", () => {
   it("not found and not held is not in portfolio", async () => {
     const result = await joinExposure([{ ticker: "PFE", heldVia: null }], lookup);
     expect(result.get("PFE")).toEqual({ state: "not-held" });
+  });
+});
+
+describe("joinExposureOrUnavailable", () => {
+  const candidates = [{ ticker: "AAPL", heldVia: "direct" as const }, { ticker: "PFE", heldVia: "funds" as const }, { ticker: null, heldVia: null }];
+
+  it("marks every ticker unavailable after one schema error and says why", async () => {
+    const asked: string[] = [];
+    const problems: string[] = [];
+    const result = await joinExposureOrUnavailable(
+      candidates,
+      async (ticker) => {
+        asked.push(ticker);
+        throw new SchemaError("folioprism_stock_exposure returned data in an unexpected shape at viaFunds.0.name");
+      },
+      problems,
+    );
+    expect(asked).toEqual(["AAPL"]);
+    expect([...result]).toEqual([["AAPL", { state: "unavailable" }], ["PFE", { state: "unavailable" }]]);
+    expect(problems).toEqual(["folioprism_stock_exposure returned data in an unexpected shape at viaFunds.0.name; exposure unavailable this week."]);
+  });
+
+  it("still throws any other error", async () => {
+    const failing = async () => {
+      throw new Error("boom");
+    };
+    await expect(joinExposureOrUnavailable(candidates, failing, [])).rejects.toThrow("boom");
   });
 });
 

@@ -1,11 +1,11 @@
 {
   "reachable": true,
   "stack": "sample",
-  "lastPollAt": "2026-12-04T12:25:00-05:00",
-  "lastSuccessfulPollAt": "2026-12-04T12:25:00-05:00",
+  "lastPollAt": "2026-12-05T21:10:00-05:00",
+  "lastSuccessfulPollAt": "2026-12-05T21:10:00-05:00",
   "parseErrorsTotal": 2,
   "companiesWatched": 29,
   "backoffUntil": null,
   "lastError": null,
-  "checkedAt": "2026-12-04T23:45:45.877Z"
+  "checkedAt": "2026-12-06T17:07:51.473Z"
 }

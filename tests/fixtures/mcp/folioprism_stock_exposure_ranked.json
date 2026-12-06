@@ -1,0 +1,17 @@
+{
+  "found": true,
+  "ticker": "PFE",
+  "coveragePct": 99.8109,
+  "portfolioPct": 0.1044,
+  "rank": 129,
+  "viaFunds": [
+    {
+      "ticker": "VTI",
+      "portfolioPct": 0.053
+    },
+    {
+      "ticker": "FXAIX",
+      "portfolioPct": 0.0514
+    }
+  ]
+}

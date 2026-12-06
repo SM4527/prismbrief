@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-04 18:45 ET",
+  "as_of": "2026-12-06 12:07 ET",
   "filters": {
     "days": 30
   },
@@ -17,19 +17,22 @@
           "insider": "Rivera Dana",
           "role": "CEO",
           "value_usd": "35450",
-          "txn_date": "2026-11-09"
+          "txn_date": "2026-11-09",
+          "shares": "3500"
         },
         {
           "insider": "Okafor Sam",
           "role": "CFO",
           "value_usd": "20000",
-          "txn_date": "2026-11-16"
+          "txn_date": "2026-11-16",
+          "shares": "1000"
         },
         {
           "insider": "Mensah Priya",
           "role": "DIRECTOR",
           "value_usd": "31200",
-          "txn_date": "2026-11-23"
+          "txn_date": "2026-11-23",
+          "shares": "3000"
         }
       ]
     }

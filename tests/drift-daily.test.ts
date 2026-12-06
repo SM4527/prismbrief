@@ -157,8 +157,8 @@ describe("the weekly brief", () => {
     }
   });
 
-  it("fails the run on a drift result in the wrong shape", async () => {
-    expect(await runWeekly(configWith("bad-shape"), { dryRun: false, json: false }, SUNDAY, async () => true)).toBe(1);
+  it("degrades the Your rules section on a drift result in the wrong shape", async () => {
+    expect(await runWeekly(configWith("bad-shape"), { dryRun: false, json: false }, SUNDAY, async () => true)).toBe(0);
   });
 
   it("shows the breach with the days since the daily check saw it", async () => {

@@ -12,7 +12,10 @@ import { PrismStatus, TopStocksResult } from "../src/mcp/schemas.ts";
 import { REPO_ROOT } from "../src/paths.ts";
 
 const OUT_DIR = path.join(REPO_ROOT, "tests", "fixtures", "mcp");
-const ABSENT_CANDIDATES = ["XOM", "KO", "PFE", "INTC", "ZZZZ"];
+/** FolioPrism 1.5.0 answers `found: false` only for a ticker that is not held at all. */
+const ABSENT_TICKER = "ZZZZ";
+/** Held below the top 50: 1.5.0 returns `found: true`, a `rank` and `viaFunds` entries without `name`. */
+const RANKED_TICKER = "PFE";
 const TOOLS = [
   "prism_status",
   "signalprism_status",
@@ -55,11 +58,10 @@ try {
     await capture(`folioprism_prism_view_${section}`, "folioprism_prism_view", { section });
   }
   const held = top.rows[0].ticker;
-  const inTop = new Set(top.rows.map((row) => row.ticker));
-  const absent = ABSENT_CANDIDATES.find((ticker) => !inTop.has(ticker))!;
-  console.log(`exposure tickers: held ${held}, absent ${absent}`);
+  console.log(`exposure tickers: held ${held}, absent ${ABSENT_TICKER}`);
   await capture("folioprism_stock_exposure_held", "folioprism_stock_exposure", { ticker: held });
-  await capture("folioprism_stock_exposure_absent", "folioprism_stock_exposure", { ticker: absent });
+  await capture("folioprism_stock_exposure_absent", "folioprism_stock_exposure", { ticker: ABSENT_TICKER });
+  await capture("folioprism_stock_exposure_ranked", "folioprism_stock_exposure", { ticker: RANKED_TICKER });
   await capture("signalprism_recent", "signalprism_recent", { days: 7, heldOnly: true });
   await capture("signalprism_clusters", "signalprism_clusters", { days: 30 });
   await capture("folioprism_drift", "folioprism_drift");

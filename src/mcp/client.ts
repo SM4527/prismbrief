@@ -38,6 +38,9 @@ export const observeCalls = (fn: typeof observer): void => {
 /** A tool answered with an error (as opposed to returning data in the wrong shape). */
 export class ToolError extends Error {}
 
+/** A tool returned data that does not match its schema. */
+export class SchemaError extends Error {}
+
 /** Call a tool and validate its `structuredContent`; the text part is never read. */
 async function call<S extends z.ZodType>(client: Client, name: string, args: Record<string, unknown>, schema: S): Promise<z.infer<S>> {
   const start = performance.now();
@@ -47,7 +50,7 @@ async function call<S extends z.ZodType>(client: Client, name: string, args: Rec
     const parsed = schema.safeParse(result.structuredContent);
     if (!parsed.success) {
       const path = parsed.error.issues[0]?.path.join(".") || "(root)";
-      throw new Error(`${name} returned data in an unexpected shape at ${path}`);
+      throw new SchemaError(`${name} returned data in an unexpected shape at ${path}`);
     }
     return parsed.data;
   } finally {

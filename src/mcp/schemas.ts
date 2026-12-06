@@ -87,12 +87,15 @@ export const TopStocksResult = z.object({
   rows: z.array(z.object({ ticker: z.string(), name: z.string(), portfolioPct: z.number(), funds: z.array(Fund) })),
 });
 
+/** FolioPrism 1.5.0 omits `name` for tickers outside the top 50; PrismBrief never uses it. */
+const ExposureFund = Fund.extend({ name: z.string().nullish() });
+
 export const StockExposureResult = z.object({
   found: z.boolean(),
   ticker: z.string(),
-  name: z.string().optional(),
+  name: z.string().nullish(),
   portfolioPct: z.number().optional(),
-  viaFunds: z.array(Fund).optional(),
+  viaFunds: z.array(ExposureFund).optional(),
 });
 
 export const SummaryResult = z.object({

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.3
+
+Fixes the weekly run failing with `folioprism_stock_exposure returned data in an unexpected shape at viaFunds.0.name` on FolioPrism 1.5.0 (prism-mcp 0.6.0+). Older versions keep working.
+
+- FolioPrism 1.5.0 leaves `name` out of each `viaFunds` entry for stocks outside the top 50. `name` is now optional; it was never used.
+- 1.5.0 also returns `found: true` with the real percentage and a `rank` for any held stock, so a stock held below the top 50 now shows its exposure instead of "held, below top 50". `found: false` now means not held at all.
+- A schema mismatch in `folioprism_stock_exposure` no longer fails the weekly run: each signal and cluster shows "exposure unavailable this week" and Data health says which field was wrong. The same applies to `folioprism_drift`. Every other tool still fails the run, so a brief is never guessed.
+- Fixtures recaptured from prism-mcp 0.7.3 against the sample stacks; new fixture `folioprism_stock_exposure_ranked.json`. `prism_ticker_overview` is not used by PrismBrief.
+
 ## 0.2.2
 
 Preventive compatibility with prism-mcp 0.5.0 to 0.5.2 and SignalPrism 0.3.2. Brief behaviour is unchanged, except round trips.

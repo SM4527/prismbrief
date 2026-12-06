@@ -9,7 +9,7 @@ import { etDate } from "./dates.ts";
 import { dec, str, strRecord } from "./decimal.ts";
 import { compare } from "./diff.ts";
 import { buildDriftFacts, readDrift } from "./drift.ts";
-import { exposureFor, joinExposure } from "./exposure.ts";
+import { exposureFor, joinExposureOrUnavailable } from "./exposure.ts";
 import { buildHealth } from "./health.ts";
 import type { BriefFacts, ClusterFact, SignalFact } from "./types.ts";
 
@@ -56,7 +56,8 @@ function toSnapshot(date: string, folio: Folio): Snapshot {
 
 /**
  * Call the tools in a fixed order and compute every fact in code. An app that prism-mcp reports as
- * down gets empty sections; any validation failure throws, so there is never a partial brief.
+ * down gets empty sections. A validation failure in the exposure or drift tool degrades only that section and is
+ * flagged in Data health; in any other tool it throws, so there is never a guessed brief.
  */
 export async function buildFacts(
   client: Client,
@@ -68,7 +69,8 @@ export async function buildFacts(
   const status = await startupGuards(client, config);
   const up = (name: string) => status.apps.some((app) => app.app === name && app.enabled && app.reachable);
   const folio = up("folioprism") ? await readFolio(client) : null;
-  const driftResult = folio ? await readDrift(client) : null;
+  const problems: string[] = [];
+  const driftResult = folio ? await readDrift(client, problems) : null;
   const signal = up("signalprism") ? await readSignal(client, config) : null;
   const date = etDate(now);
 
@@ -76,7 +78,7 @@ export async function buildFacts(
   const signals = allSignals.filter((s) => !s.round_trip).sort((a, b) => b.score - a.score);
   const clusters = signal?.clusters.clusters ?? [];
   const candidates = [...signals, ...clusters].map((item) => ({ ticker: item.ticker, heldVia: item.held_via }));
-  const found = folio ? await joinExposure(candidates, (ticker) => mcp.folioprismStockExposure(client, ticker)) : new Map();
+  const found = folio ? await joinExposureOrUnavailable(candidates, (ticker) => mcp.folioprismStockExposure(client, ticker), problems) : new Map();
 
   const snapshot = folio && toSnapshot(date, folio);
   const comparison = snapshot && previous.snapshot ? compare(previous.snapshot, snapshot, config.weekly) : null;
@@ -130,5 +132,6 @@ export async function buildFacts(
       minLookThroughPct: config.weekly.minLookThroughPct,
     }),
   };
+  facts.health.warnings.push(...problems);
   return { facts, snapshot };
 }

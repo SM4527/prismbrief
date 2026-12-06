@@ -23,7 +23,7 @@ The user runs PrismBrief against their personal FolioPrism and SignalPrism stack
 ## App rules
 
 - **Data access:** only through prism-mcp tools over stdio. Never call FolioPrism, SignalPrism or any other HTTP API directly, and never open the apps' database files.
-- **Contract:** read each tool's `structuredContent` through zod; never parse the plain-text part. A validation failure fails the run with a clear message; it never produces a partial or guessed brief.
+- **Contract:** read each tool's `structuredContent` through zod; never parse the plain-text part. A validation failure fails the run with a clear message; it never produces a guessed brief. The one exception: a failure in `folioprism_stock_exposure` or `folioprism_drift` degrades only that section ("exposure unavailable this week", no "Your rules" data) and is flagged in Data health.
 - **Percent only:** at start-up call `prism_status` and exit with code 2 unless the detail level is `percent`. No dollar amounts of the user's portfolio or portfolio totals in briefs, snapshots, logs or pushes. Public insider amounts from SignalPrism (value_usd, total_value_usd) are allowed.
 - **Maths:** use `decimal.js` for every percentage and percentage-point difference; never JS `number`. Thresholds come from config as strings.
 - **Exposure join:** at most 20 `folioprism_stock_exposure` calls per run (highest-scored signals first); the rest show "exposure not looked up".

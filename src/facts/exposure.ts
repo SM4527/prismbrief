@@ -1,9 +1,11 @@
+import { SchemaError } from "../mcp/client.ts";
 import type { StockExposure } from "../mcp/schemas.ts";
 import { dec, str } from "./decimal.ts";
 import type { Exposure, HeldVia } from "./types.ts";
 
 export const MAX_EXPOSURE_CALLS = 20;
 export const NOT_LOOKED_UP: Exposure = { state: "not-looked-up" };
+const UNAVAILABLE: Exposure = { state: "unavailable" };
 
 export interface Candidate {
   ticker: string | null;
@@ -34,6 +36,24 @@ export async function joinExposure(
     found.set(ticker, toExposure(await lookup(ticker), heldVia));
   }
   return found;
+}
+
+/**
+ * Like `joinExposure`, but a schema mismatch in the exposure tool does not fail the run: every candidate becomes
+ * `unavailable` (the same tool would fail the same way) and `problems` gets one line for Data health.
+ */
+export async function joinExposureOrUnavailable(
+  candidates: Candidate[],
+  lookup: (ticker: string) => Promise<StockExposure>,
+  problems: string[],
+): Promise<Map<string, Exposure>> {
+  try {
+    return await joinExposure(candidates, lookup);
+  } catch (error) {
+    if (!(error instanceof SchemaError)) throw error;
+    problems.push(`${error.message}; exposure unavailable this week.`);
+    return new Map(candidates.flatMap(({ ticker }) => (ticker ? [[ticker, UNAVAILABLE] as const] : [])));
+  }
 }
 
 export const exposureFor = (found: Map<string, Exposure>, ticker: string | null): Exposure =>

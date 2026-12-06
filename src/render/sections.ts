@@ -24,6 +24,8 @@ function exposureText(exposure: Exposure, ticker: string | null): string {
       return "not held · on your watchlist";
     case "not-looked-up":
       return "exposure not looked up";
+    case "unavailable":
+      return "exposure unavailable this week";
   }
 }
 
