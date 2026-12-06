@@ -68,7 +68,7 @@ flowchart LR
     PB --> PO[Pushover Alerts]
 ```
 
-PrismBrief only talks to prism-mcp over stdio, validates every result with zod, and does all the math with decimal.js, so the same inputs always give the same brief. Business days follow the NYSE calendar in `America/New_York`. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+PrismBrief only talks to prism-mcp over stdio, validates every result with `zod`, and does all the math with `decimal.js`, so the same inputs always give the same brief. Business days follow the NYSE calendar in `America/New_York`. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **Tech stack:** TypeScript (strict) on Node 24, the MCP TypeScript SDK, `zod`, `decimal.js` and Vitest. No database, no web framework, no Docker.
 
