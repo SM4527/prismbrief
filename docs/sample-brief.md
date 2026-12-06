@@ -1,6 +1,7 @@
 > Sample brief rendered from test fixtures. The sample stacks had no insider buys this week, so the insider section comes from
 > the synthetic signals fixture (placeholder names and amounts); every other section comes from the sample stacks.
 > The previous week's snapshot is a hand-written fixture (tests/fixtures/previous-week.json), so the changes section is illustrative.
+> ZETA's exposure is a synthetic trace holding (0.0042% of the portfolio, held only through index funds).
 > The single-stock cap breach is captured from the sample stack; the day it began is set by the test, so the days breached are illustrative.
 
 # PrismBrief · week to Sun Nov 29
@@ -11,7 +12,7 @@
 
 - **ZETA** Zeta Tools Corp (synthetic) · Example Insider B (CEO) · bought $75,000 on 2026-11-23
   insider's new position · score 5 (CEO +3, New position +2) · [filing](https://www.sec.gov/Archives/example-2) · held via funds
-  Your exposure: held, below top 50
+  Your exposure: trace, index funds only
 - **AAPL** APPLE INC · Example Insider A (synthetic) (DIRECTOR) · bought $180,000 on 2026-11-24
   insider's stake +12.5% · score 4 (Director +1, $100K+ +1, Stake +10% +1, Held directly +1) · [filing](https://www.sec.gov/Archives/example-1) · held directly
   Your exposure: 11.2% of portfolio · direct 6.0% · via QQQ 2.0%, VTI 1.6%, FXAIX 1.5%
@@ -28,15 +29,16 @@ Top look-through movers:
 - MSFT: 8.6% to 8.4% (−0.2 pp)
 - AAPL: 11.0% to 11.2% (+0.2 pp)
 - AMZN: 2.7% to 2.8% (+0.1 pp)
-- Entered top 25: PEP (#27 → #25)
-- Left top 25: MRK (#24 → #26)
-- Entered top 50: ABBV (new → #50)
-- Left top 50: OLDCO (synthetic) (#48 → out)
-- Climbing: QCOM #41 → #34, HD #35 → #29
+- Entered top 25: PEP #27 → #25 (+2), 0.52% → 0.59%
+- Left top 25: MRK #24 → #26 (−2), 0.61% → 0.57%
+- Entered top 50: ABBV new → #50 (0.32%)
+- Left top 50: OLDCO (synthetic) #48 → out (was 0.32%)
+- Climbers: QCOM #41 → #34 (+7), 0.40% → 0.49%; HD #35 → #29 (+6), 0.46% → 0.51%
+- Fallers: ABT #30 → #35 (−5), 0.51% → 0.45%
 - Top-10 concentration: 37.2% to 37.9% (+0.7 pp)
 - No sector or region gap changes ≥ 0.5 pp
 
-Mostly price moves unless you traded; look-through weights move with prices.
+Mostly price moves unless you traded; look-through weights move with prices. Rank changes with no trades usually mean relative price moves.
 
 ## Your rules
 
@@ -49,6 +51,7 @@ Mostly price moves unless you traded; look-through weights move with prices.
 - Prices as of 2026-12-04 20:02 ET
 - Oldest fund holdings: VTI (2026-06-30)
 - Equity look-through coverage: 99.8%
+- Stock share of portfolio (look-through): 89.4%
 - Look-through coverage (whole portfolio): 89.3%
 - SignalPrism parse errors: 2
 - ⚠ Oldest fund holdings are 152 days old (VTI, 2026-06-30); limit is 150 days.

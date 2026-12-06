@@ -27,7 +27,7 @@ const PRISM_MCP_DOWN = "prism-mcp is not starting or answering";
 /** File names use the local date (the ET date is in the brief itself). */
 const LOCAL_DATE = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" });
 
-const render = (facts: BriefFacts, config: Config) => renderBrief(facts, { version: VERSION, driftMinPp: config.weekly.driftMinPp });
+const render = (facts: BriefFacts, config: Config) => renderBrief(facts, { version: VERSION, driftMinPp: config.weekly.driftMinPp, exposureMinPct: config.weekly.exposureMinPct });
 
 async function build(config: Config, now: Date): Promise<Built> {
   const previous = await latestBefore(config.stateDir, etDate(now));
@@ -74,7 +74,7 @@ export async function runWeekly(
 async function dryRun(config: Config, options: WeeklyOptions, now: Date, send: Send, log: RunLog): Promise<number> {
   const { facts } = await build(config, now);
   console.log(options.json ? JSON.stringify(facts, null, 2) : render(facts, config));
-  if (!options.json) await sendLogged(send, weeklyPush(facts, config.pushover.detail), log);
+  if (!options.json) await sendLogged(send, weeklyPush(facts, config.pushover.detail, config.weekly.exposureMinPct), log);
   return 0;
 }
 
@@ -120,7 +120,7 @@ async function weekly(config: Config, now: Date, send: Send, log: RunLog, sleep:
   const outcome = decide([working], runs.failures, now, config.watchdog.slowRepushDays);
   await writeRuns(config.stateDir, { ...runs, failures: outcome.failures, lastWeekly: { at: now.toISOString(), date: etDate(now) } });
   log.line(`brief written: ${facts.signals?.length ?? 0} signals, ${facts.health.warnings.length} warnings`);
-  await sendLogged(send, weeklyPush(facts, config.pushover.detail), log);
+  await sendLogged(send, weeklyPush(facts, config.pushover.detail, config.weekly.exposureMinPct), log);
   for (const { result } of outcome.pushes) await sendLogged(send, watchdogPush(result.text, "recovered"), log);
   return 0;
 }

@@ -15,7 +15,7 @@ const lookup = async (ticker: string) => (ticker === held.ticker ? held : { ...a
 describe("joinExposure states", () => {
   it("found gives the percentage and the funds", async () => {
     const result = await joinExposure([{ ticker: "AAPL", heldVia: "direct" }], lookup);
-    expect(result.get("AAPL")).toMatchObject({ state: "top50", pct: "11.1562" });
+    expect(result.get("AAPL")).toMatchObject({ state: "ranked", pct: "11.1562" });
     expect(result.get("AAPL")).toMatchObject({ viaFunds: [{ ticker: "AAPL", pct: "6.0417" }, { ticker: "QQQ" }, { ticker: "VTI" }, { ticker: "FXAIX" }] });
   });
 
@@ -23,7 +23,7 @@ describe("joinExposure states", () => {
     const ranked = fixture("folioprism_stock_exposure_ranked");
     expect(ranked.viaFunds?.every((fund) => fund.name === undefined)).toBe(true);
     const result = await joinExposure([{ ticker: "PFE", heldVia: "funds" }], async () => ranked);
-    expect(result.get("PFE")).toMatchObject({ state: "top50", pct: "0.1044", viaFunds: [{ ticker: "VTI", pct: "0.053" }, { ticker: "FXAIX" }] });
+    expect(result.get("PFE")).toMatchObject({ state: "ranked", pct: "0.1044", viaFunds: [{ ticker: "VTI", pct: "0.053" }, { ticker: "FXAIX" }] });
   });
 
   it("not found but held is below the top 50", async () => {

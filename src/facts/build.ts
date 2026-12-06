@@ -10,7 +10,7 @@ import { dec, str, strRecord } from "./decimal.ts";
 import { compare } from "./diff.ts";
 import { buildDriftFacts, readDrift } from "./drift.ts";
 import { exposureFor, joinExposureOrUnavailable } from "./exposure.ts";
-import { buildHealth } from "./health.ts";
+import { buildHealth, stockSharePct } from "./health.ts";
 import type { BriefFacts, ClusterFact, SignalFact } from "./types.ts";
 
 export interface Built {
@@ -130,7 +130,7 @@ export async function buildFacts(
       maxDays: config.weekly.fundHoldingsMaxDays,
       todayEt: date,
       minLookThroughPct: config.weekly.minLookThroughPct,
-    }),
+    }, folio && stockSharePct(folio.allocation.portfolio)),
   };
   facts.health.warnings.push(...problems);
   return { facts, snapshot };

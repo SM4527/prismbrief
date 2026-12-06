@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { compare } from "../src/facts/diff.ts";
 import { rows, snap } from "./snapshot-helper.ts";
 
-const thresholds = { moverMinPp: "0.10", driftMinPp: "0.5", rankClimbMin: 5 };
+const thresholds = { moverMinPp: "0.10", driftMinPp: "0.5", rankMinPlaces: 3, maxClimbers: 5, maxFallers: 3 };
 const tickers = (list: { ticker: string }[]) => list.map((c) => c.ticker);
 
 describe("movers", () => {
@@ -31,70 +31,113 @@ describe("movers", () => {
   });
 });
 
+/** A snapshot whose top 50 is `order`, first = largest; percentages fall by 1 from 100. */
+const ordered = (order: string[], date = "2026-11-29") => snap({ date, top50: order.map((ticker, i) => ({ ticker, pct: String(100 - i) })) });
+const names = (count: number) => rows(count).map((r) => r.ticker);
+/** `order` with `ticker` moved to 1-based position `to`. */
+const moved = (order: string[], ticker: string, to: number) => {
+  const rest = order.filter((t) => t !== ticker);
+  return [...rest.slice(0, to - 1), ticker, ...rest.slice(to - 1)];
+};
+
 describe("rank moves", () => {
   it("reports a ticker absent from the current top 50 as left top 50, never a move to 0", () => {
     const old = snap({ top50: rows(30) });
     const now = snap({ date: "2026-11-29", top50: rows(30).filter((r) => r.ticker !== "T40" && r.ticker !== "T28") });
     const result = compare(old, now, thresholds);
-    expect(result.leftTop50).toEqual([{ ticker: "T28", previousRank: 28, currentRank: null }]);
+    expect(result.leftTop50).toEqual([{ ticker: "T28", previousRank: 28, currentRank: null, previousPct: "73", currentPct: null }]);
     expect(result.movers.map((m) => m.ticker)).not.toContain("T28");
   });
 
-  it("separates top-25 and top-50 entries and exits, with ranks", () => {
+  it("separates top-25 and top-50 entries and exits, with ranks and percentages", () => {
     const old = snap({ top50: rows(30) });
     const swapped = rows(30).map((r) => (r.ticker === "T26" ? { ...r, pct: "76.5" } : r.ticker === "T25" ? { ...r, pct: "75.5" } : r));
     const now = snap({ date: "2026-11-29", top50: [...swapped.slice(0, 29), { ticker: "NEW", pct: "1" }] });
     const result = compare(old, now, thresholds);
-    expect(result.enteredTop25).toEqual([{ ticker: "T26", previousRank: 26, currentRank: 25 }]);
-    expect(result.leftTop25).toEqual([{ ticker: "T25", previousRank: 25, currentRank: 26 }]);
-    expect(result.enteredTop50).toEqual([{ ticker: "NEW", previousRank: null, currentRank: 30 }]);
-    expect(result.leftTop50).toEqual([{ ticker: "T30", previousRank: 30, currentRank: null }]);
+    expect(result.enteredTop25).toEqual([{ ticker: "T26", previousRank: 26, currentRank: 25, previousPct: "75", currentPct: "76.5" }]);
+    expect(result.leftTop25).toEqual([{ ticker: "T25", previousRank: 25, currentRank: 26, previousPct: "76", currentPct: "75.5" }]);
+    expect(result.enteredTop50).toEqual([{ ticker: "NEW", previousRank: null, currentRank: 30, previousPct: null, currentPct: "1" }]);
+    expect(result.leftTop50).toEqual([{ ticker: "T30", previousRank: 30, currentRank: null, previousPct: "71", currentPct: null }]);
+  });
+
+  it("has empty crossing lists when nothing crosses a cut-off", () => {
+    const result = compare(ordered(names(40)), ordered(names(40)), thresholds);
+    for (const list of [result.enteredTop25, result.leftTop25, result.enteredTop50, result.leftTop50, result.climbers, result.fallers]) {
+      expect(list).toEqual([]);
+    }
   });
 
   it("ranks by percentage, not array order, and breaks ties by ticker", () => {
     const old = snap({ top50: [{ ticker: "ZZZ", pct: "5" }, { ticker: "AAA", pct: "5" }, { ticker: "MMM", pct: "9" }] });
     const now = snap({ date: "2026-11-29", top50: [{ ticker: "MMM", pct: "9" }] });
     const { leftTop50 } = compare(old, now, thresholds);
-    expect(leftTop50).toEqual([
-      { ticker: "AAA", previousRank: 2, currentRank: null },
-      { ticker: "ZZZ", previousRank: 3, currentRank: null },
-    ]);
+    expect(leftTop50.map((c) => [c.ticker, c.previousRank])).toEqual([["AAA", 2], ["ZZZ", 3]]);
+  });
+
+  it("keeps a tied pair in the same order week to week, so a tie is not a move", () => {
+    const tied = (date: string) => snap({ date, top50: [{ ticker: "ZZZ", pct: "5" }, { ticker: "AAA", pct: "5" }, ...rows(10).map((r, i) => ({ ...r, pct: String(4 - i * 0.1) }))] });
+    const result = compare(tied("2026-11-22"), tied("2026-11-29"), thresholds);
+    expect([result.climbers, result.fallers]).toEqual([[], []]);
   });
 });
 
-describe("climbers", () => {
-  /** 40 tickers; `riser` sits at rank 40 before and `places` higher after, everyone else shifts down one. */
-  const climb = (places: number, min = 5) => {
-    const old = snap({ top50: rows(40) });
-    const others = rows(40).filter((r) => r.ticker !== "T40");
-    const now = snap({ date: "2026-11-29", top50: [...others.slice(0, 40 - 1 - places), { ticker: "T40", pct: "0" }, ...others.slice(40 - 1 - places)] });
-    const pcts = now.top50.map((r, i) => ({ ...r, pct: String(100 - i) }));
-    return compare(old, { ...now, top50: pcts }, { ...thresholds, rankClimbMin: min });
-  };
+describe("climbers and fallers", () => {
+  const base = names(40);
 
-  it("includes a rise of exactly the minimum and drops one place fewer", () => {
-    expect(climb(5).climbers).toEqual([{ ticker: "T40", previousRank: 40, currentRank: 35 }]);
-    expect(climb(4).climbers).toEqual([]);
+  it("includes a rise of exactly rankMinPlaces and drops one place fewer", () => {
+    const climb = (places: number) => compare(ordered(base), ordered(moved(base, "T40", 40 - places)), thresholds).climbers;
+    expect(tickers(climb(3))).toEqual(["T40"]);
+    expect(climb(3)[0]).toMatchObject({ previousRank: 40, currentRank: 37, previousPct: "61", currentPct: "64" });
+    expect(climb(2)).toEqual([]);
   });
 
-  it("keeps at most 3, biggest rise first, and never repeats a listed ticker", () => {
-    const old = snap({ top50: rows(50) });
-    const names = rows(50).map((r) => r.ticker);
-    const order = [...names.slice(0, 25), "T50", "T49", "T48", "T47", ...names.slice(25, 46)];
-    const now = snap({ date: "2026-11-29", top50: order.map((ticker, i) => ({ ticker, pct: String(100 - i) })) });
-    const result = compare(old, now, thresholds);
-    expect(tickers(result.climbers)).toEqual(["T50", "T49", "T48"]);
-    const listed = [...result.enteredTop25, ...result.enteredTop50, ...result.leftTop25, ...result.leftTop50, ...result.climbers].map((c) => c.ticker);
+  it("includes a fall of exactly rankMinPlaces and drops one place fewer", () => {
+    const fall = (places: number) => compare(ordered(base), ordered(moved(base, "T10", 10 + places)), thresholds).fallers;
+    expect(tickers(fall(3))).toEqual(["T10"]);
+    expect(fall(3)[0]).toMatchObject({ previousRank: 10, currentRank: 13 });
+    expect(fall(2)).toEqual([]);
+  });
+
+  it("honours a larger rankMinPlaces", () => {
+    const now = ordered(moved(base, "T40", 35));
+    expect(compare(ordered(base), now, { ...thresholds, rankMinPlaces: 6 }).climbers).toEqual([]);
+    expect(tickers(compare(ordered(base), now, { ...thresholds, rankMinPlaces: 5 }).climbers)).toEqual(["T40"]);
+  });
+
+  /** T33..T39 each rise 7 places past T26..T32, which each fall 7; all other ranks are unchanged. */
+  const swapBlocks = () => ordered([...base.slice(0, 25), ...base.slice(32, 39), ...base.slice(25, 32), base[39]!]);
+
+  it("keeps at most 5 climbers; equal rises sort by ticker", () => {
+    const { climbers } = compare(ordered(base), swapBlocks(), thresholds);
+    expect(tickers(climbers)).toEqual(["T33", "T34", "T35", "T36", "T37"]);
+    expect(climbers[0]).toMatchObject({ previousRank: 33, currentRank: 26 });
+  });
+
+  it("keeps at most 3 fallers; equal drops sort by ticker", () => {
+    const { fallers } = compare(ordered(base), swapBlocks(), thresholds);
+    expect(tickers(fallers)).toEqual(["T26", "T27", "T28"]);
+  });
+
+  it("honours maxClimbers and maxFallers", () => {
+    const result = compare(ordered(base), swapBlocks(), { ...thresholds, maxClimbers: 2, maxFallers: 1 });
+    expect([result.climbers.length, result.fallers.length]).toEqual([2, 1]);
+  });
+
+  it("never repeats a ticker already shown as entering or leaving a cut-off", () => {
+    const result = compare(ordered(base), ordered(moved(base, "T40", 1)), thresholds);
+    expect(tickers(result.enteredTop25)).toEqual(["T40"]);
+    expect(result.climbers).toEqual([]);
+    expect(result.fallers.map((c) => c.ticker)).not.toContain("T25");
+    const listed = [...result.enteredTop25, ...result.enteredTop50, ...result.leftTop25, ...result.leftTop50, ...result.climbers, ...result.fallers].map((c) => c.ticker);
     expect(new Set(listed).size).toBe(listed.length);
   });
 
-  it("leaves out a ticker already shown as entering the top 25", () => {
-    const old = snap({ top50: rows(40) });
-    const order = ["T40", ...rows(40).filter((r) => r.ticker !== "T40").map((r) => r.ticker)];
-    const now = snap({ date: "2026-11-29", top50: order.map((ticker, i) => ({ ticker, pct: String(100 - i) })) });
-    const result = compare(old, now, thresholds);
-    expect(tickers(result.enteredTop25)).toEqual(["T40"]);
-    expect(result.climbers).toEqual([]);
+  it("does not count a new entry or a ticker that left as a climber or faller", () => {
+    const now = ordered([...base.slice(0, 39), "NEW"]);
+    const result = compare(ordered(base), now, thresholds);
+    expect(tickers(result.enteredTop50)).toEqual(["NEW"]);
+    expect(tickers(result.leftTop50)).toEqual(["T40"]);
+    expect([result.climbers, result.fallers]).toEqual([[], []]);
   });
 });
 

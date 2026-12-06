@@ -1,0 +1,17 @@
+{
+  "found": true,
+  "ticker": "ZETA",
+  "coveragePct": 99.8109,
+  "portfolioPct": 0.0042,
+  "rank": 612,
+  "viaFunds": [
+    {
+      "ticker": "VTI",
+      "portfolioPct": 0.003
+    },
+    {
+      "ticker": "FXAIX",
+      "portfolioPct": 0.0012
+    }
+  ]
+}

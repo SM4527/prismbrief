@@ -13,6 +13,13 @@ export function pct(value: string): string {
   return number.gt(0) && text === "0.0" ? "<0.1%" : `${text}%`;
 }
 
+/** "0.42%": two decimals, half up, for small look-through weights. A value above zero that would round to 0.00 shows as "<0.01%". */
+export function pct2(value: string): string {
+  const number = dec(value);
+  const text = number.toDecimalPlaces(2, Decimal.ROUND_HALF_UP).toFixed(2);
+  return number.gt(0) && text === "0.00" ? "<0.01%" : `${text}%`;
+}
+
 /** "+0.3 pp" or "−0.3 pp"; a change that rounds to zero has no sign. */
 export function pp(value: string): string {
   const text = one(dec(value).abs());

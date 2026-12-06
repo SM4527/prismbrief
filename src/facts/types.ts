@@ -6,7 +6,7 @@
 export type HeldVia = "direct" | "funds" | null;
 
 export type Exposure =
-  | { state: "top50"; pct: string; viaFunds: { ticker: string; pct: string }[] }
+  | { state: "ranked"; pct: string; viaFunds: { ticker: string; pct: string }[] }
   | { state: "below-top50" }
   | { state: "not-held" }
   | { state: "not-looked-up" }
@@ -54,6 +54,9 @@ export interface RankChange {
   ticker: string;
   previousRank: number | null;
   currentRank: number | null;
+  /** Look-through percentages from the two snapshots; null when out of that week's top 50. */
+  previousPct: string | null;
+  currentPct: string | null;
 }
 
 export interface GapChange {
@@ -71,8 +74,10 @@ export interface Comparison {
   leftTop25: RankChange[];
   enteredTop50: RankChange[];
   leftTop50: RankChange[];
-  /** Up to 3 tickers that rose the most places within the top 50 and are not in the lists above. */
+  /** The tickers that rose the most places within the top 50 (at least `rankMinPlaces`), not in the lists above. */
   climbers: RankChange[];
+  /** The tickers that fell the most places within the top 50, same rules. */
+  fallers: RankChange[];
   concentration: { previousPct: string; currentPct: string; changePp: string };
   sectorGaps: GapChange[];
   regionGaps: GapChange[];
@@ -91,6 +96,8 @@ export interface Health {
     /** Null: no stocks held. Undefined: older prism-mcp or FolioPrism. */
     equityLookThroughPct: string | null | undefined;
     fundCoveredPct: string;
+    /** US plus non-US stock allocation; null when the allocation view was not read. */
+    stockSharePct: string | null;
   } | null;
   signalprism: {
     lastPollAt: string | null;

@@ -41,11 +41,15 @@ export function equityCoverageWarning(quality: Quality, min: string): string | n
   return fallback && fallback + STALE_HINT;
 }
 
+/** US plus non-US stock allocation, in percent of portfolio (decimal string). */
+export const stockSharePct = (portfolio: { usStock: number; nonUsStock: number }): string => str(dec(portfolio.usStock).plus(portfolio.nonUsStock));
+
 /** Data health for the brief; `null` for an app that did not answer. Warnings are plain text. */
 export function buildHealth(
   quality: Quality | null,
   signal: SignalPrismStatus | null,
   limits: { maxDays: number; todayEt: string; minLookThroughPct: string },
+  stockShare: string | null = null,
 ): Health {
   const fundAge = quality && fundHoldingsWarning(quality, limits.maxDays, limits.todayEt);
   const coverage = quality && equityCoverageWarning(quality, limits.minLookThroughPct);
@@ -78,6 +82,7 @@ export function buildHealth(
       lookThroughPct: str(dec(quality.lookThroughPct)),
       equityLookThroughPct: quality.equityLookThroughPct == null ? quality.equityLookThroughPct : str(dec(quality.equityLookThroughPct)),
       fundCoveredPct: str(dec(quality.fundCoveredPct)),
+      stockSharePct: stockShare,
     },
     signalprism: signal && {
       lastPollAt: signal.lastPollAt,

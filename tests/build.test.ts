@@ -2,6 +2,8 @@ import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { afterEach, describe, expect, it } from "vitest";
 import { parseConfig } from "../src/config.ts";
 import { buildFacts } from "../src/facts/build.ts";
+import { isTrace } from "../src/facts/exposure.ts";
+import { renderBrief } from "../src/render/index.ts";
 import * as mcp from "../src/mcp/client.ts";
 import { snap } from "./snapshot-helper.ts";
 
@@ -42,7 +44,19 @@ describe("buildFacts", () => {
     const { facts } = await build(["--scenario", "signals"]);
     expect(facts.signals?.map((s) => [s.ticker, s.score])).toEqual([["ZETA", 5], ["AAPL", 4]]);
     expect(facts.signals?.[0]?.exposure).toEqual({ state: "below-top50" });
-    expect(facts.signals?.[1]?.exposure).toMatchObject({ state: "top50", pct: "11.1562" });
+    expect(facts.signals?.[1]?.exposure).toMatchObject({ state: "ranked", pct: "11.1562" });
+  });
+
+  it("keeps a stock ranked beyond the top 50 (FolioPrism 1.5.0) with its total and funds, for the renderer to call trace", async () => {
+    const { facts } = await build(["--scenario", "signals", "--exposure", "trace"]);
+    const zeta = facts.signals?.find((s) => s.ticker === "ZETA");
+    expect(zeta?.exposure).toEqual({ state: "ranked", pct: "0.0042", viaFunds: [{ ticker: "VTI", pct: "0.003" }, { ticker: "FXAIX", pct: "0.0012" }] });
+    expect(isTrace(zeta!.exposure, "0.01")).toBe(true);
+    const text = renderBrief(facts, { version: "v", driftMinPp: "0.5", exposureMinPct: "0.01" });
+    expect(text).toContain("Your exposure: trace, index funds only");
+    const row = text.split("\n").findIndex((line) => line.startsWith("- **ZETA**"));
+    expect(text.split("\n")[row + 2]).toBe("  Your exposure: trace, index funds only");
+    expect(isTrace(facts.signals!.find((s) => s.ticker === "AAPL")!.exposure, "0.01")).toBe(false);
   });
 
   it("degrades only exposure on a schema mismatch in that tool and flags it in Data health", async () => {

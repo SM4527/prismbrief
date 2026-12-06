@@ -1,19 +1,32 @@
 import type { BriefFacts, ClusterFact, Comparison, DriftRuleFact, Exposure, GapChange, RankChange, SignalFact } from "../facts/types.ts";
-import { dayLabel, escapeMd, etTime, pct, pp, ppShown, usd } from "./format.ts";
+import { dec } from "../facts/decimal.ts";
+import { isTrace } from "../facts/exposure.ts";
+import { dayLabel, escapeMd, etTime, pct, pct2, pp, ppShown, usd } from "./format.ts";
 
 export const DISCLAIMER = "A personal research tool, not investment advice.";
-const MOVERS_NOTE = "Mostly price moves unless you traded; look-through weights move with prices.";
+const MOVERS_NOTE = "Mostly price moves unless you traded; look-through weights move with prices. Rank changes with no trades usually mean relative price moves.";
 
 const section = (title: string, lines: string[]): string => [`## ${title}`, "", ...lines].join("\n");
 
-/** A holding of the stock itself shows as "direct" and comes first; the rest are funds. */
-function exposureText(exposure: Exposure, ticker: string | null): string {
+const MAX_FUNDS = 3;
+/** Funds under this weight would show as 0.0% and are left out. */
+const FUND_MIN_PCT = "0.05";
+
+/**
+ * A holding of the stock itself shows as "direct" and comes first; the rest are funds, at most three of them
+ * (largest first, as FolioPrism returns them), then "+N more". Below the exposure floor only "trace" shows.
+ */
+function exposureText(exposure: Exposure, ticker: string | null, minPct: string): string {
   switch (exposure.state) {
-    case "top50": {
+    case "ranked": {
       // A viaFunds entry with the stock's own ticker is FolioPrism's direct holding.
-      const direct =exposure.viaFunds.filter((fund) => fund.ticker === ticker).map((fund) => `direct ${pct(fund.pct)}`);
-      const funds = exposure.viaFunds.filter((fund) => fund.ticker !== ticker).map((fund) => `${escapeMd(fund.ticker)} ${pct(fund.pct)}`);
-      const parts = [...direct, ...(funds.length > 0 ? [`via ${funds.join(", ")}`] : [])];
+      const isDirect = (fund: { ticker: string }) => fund.ticker === ticker;
+      const direct = exposure.viaFunds.filter(isDirect);
+      if (isTrace(exposure, minPct)) return direct.length > 0 ? "trace, direct holding" : "trace, index funds only";
+      const funds = exposure.viaFunds.filter((fund) => !isDirect(fund) && dec(fund.pct).gte(FUND_MIN_PCT));
+      const shown = funds.slice(0, MAX_FUNDS).map((fund) => `${escapeMd(fund.ticker)} ${pct(fund.pct)}`);
+      const more = funds.length > MAX_FUNDS ? `, +${funds.length - MAX_FUNDS} more` : "";
+      const parts = [...direct.map((fund) => `direct ${pct(fund.pct)}`), ...(shown.length > 0 ? [`via ${shown.join(", ")}${more}`] : [])];
       return [`${pct(exposure.pct)} of portfolio`, ...parts].join(" · ");
     }
     case "below-top50":
@@ -42,36 +55,36 @@ export function header(facts: BriefFacts): string {
   ].join("\n");
 }
 
-function signalRow(signal: SignalFact): string {
+function signalRow(signal: SignalFact, minPct: string): string {
   const who = `${escapeMd(signal.insiders.join(", "))} (${escapeMd(signal.role)})`;
   const growth = signal.newPosition ? "insider's new position" : signal.pctIncrease ? `insider's stake +${pct(signal.pctIncrease)}` : null;
   const parts = signal.scoreParts.map((part) => `${escapeMd(part.label)} ${part.points > 0 ? "+" : ""}${part.points}`).join(", ");
   const head = `- **${escapeMd(signal.ticker ?? "no ticker")}** ${escapeMd(signal.company ?? "")} · ${who} · bought ${usd(signal.valueUsd)} on ${signal.txnDate}`;
   const detail = [growth, `score ${signal.score} (${parts})`, `[filing](${signal.secUrl})`].filter(Boolean).join(" · ");
-  return `${head}\n  ${detail}${heldVia(signal.heldVia)}\n  Your exposure: ${exposureText(signal.exposure, signal.ticker)}`;
+  return `${head}\n  ${detail}${heldVia(signal.heldVia)}\n  Your exposure: ${exposureText(signal.exposure, signal.ticker, minPct)}`;
 }
 
-export function insiderBuys(facts: BriefFacts): string {
+export function insiderBuys(facts: BriefFacts, minPct: string): string {
   const title = "Insider buys in what you hold";
   if (facts.signals === null) return section(title, ["SignalPrism did not answer."]);
   const n = facts.roundTripsExcluded;
   const roundTrips = n > 0 ? ["", `${n} round-trip ${n === 1 ? "trade" : "trades"} (bought and sold the same day) not counted as buys.`] : [];
   if (facts.signals.length === 0) return section(title, ["No qualifying buys this week.", ...roundTrips]);
   const truncated = facts.signalsTruncated ? ["", "The list was truncated; lower-scored signals are not shown."] : [];
-  return section(title, [...facts.signals.map(signalRow), ...truncated, ...roundTrips]);
+  return section(title, [...facts.signals.map((signal) => signalRow(signal, minPct)), ...truncated, ...roundTrips]);
 }
 
-function clusterRow(cluster: ClusterFact): string {
+function clusterRow(cluster: ClusterFact, minPct: string): string {
   const name = `**${escapeMd(cluster.ticker ?? "no ticker")}** ${escapeMd(cluster.company ?? "")}`;
   const window = `${cluster.windowStart} to ${cluster.windowEnd}`;
-  return `- ${name} · ${cluster.insiderCount} insiders · ${usd(cluster.totalValueUsd)} total · ${window}${heldVia(cluster.heldVia)}\n  Your exposure: ${exposureText(cluster.exposure, cluster.ticker)}`;
+  return `- ${name} · ${cluster.insiderCount} insiders · ${usd(cluster.totalValueUsd)} total · ${window}${heldVia(cluster.heldVia)}\n  Your exposure: ${exposureText(cluster.exposure, cluster.ticker, minPct)}`;
 }
 
-export function clusters(facts: BriefFacts): string {
+export function clusters(facts: BriefFacts, minPct: string): string {
   const title = `Clusters (last ${facts.clusterDays} days)`;
   if (facts.clusters === null) return section(title, ["SignalPrism did not answer."]);
   if (facts.clusters.length === 0) return section(title, ["No active clusters."]);
-  return section(title, facts.clusters.map(clusterRow));
+  return section(title, facts.clusters.map((cluster) => clusterRow(cluster, minPct)));
 }
 
 /** Gaps were compared and none passed the threshold; not the case when the comparison was skipped (gapNote). */
@@ -79,11 +92,27 @@ const noGapChanges = (c: Comparison): boolean => c.sectorGaps.length === 0 && c.
 
 const rankText = (rank: number | null, empty: string): string => (rank === null ? empty : `#${rank}`);
 
-const rankChanges = (list: RankChange[]): string =>
-  list.map((c) => `${escapeMd(c.ticker)} (${rankText(c.previousRank, "new")} → ${rankText(c.currentRank, "out")})`).join(", ");
+/** "ACME #31 → #18 (+13), 0.42% → 0.61%"; new and left tickers show the one percentage they have. */
+function rankChange(c: RankChange): string {
+  const ticker = escapeMd(c.ticker);
+  const ranks = `${rankText(c.previousRank, "new")} → ${rankText(c.currentRank, "out")}`;
+  if (c.previousRank === null) return `${ticker} ${ranks} (${pct2(c.currentPct!)})`;
+  if (c.currentRank === null) return `${ticker} ${ranks} (was ${pct2(c.previousPct!)})`;
+  const places = c.previousRank - c.currentRank;
+  const shown = `${places < 0 ? "−" : "+"}${Math.abs(places)}`;
+  return `${ticker} ${ranks} (${shown}), ${pct2(c.previousPct!)} → ${pct2(c.currentPct!)}`;
+}
 
-const climbers = (list: RankChange[]): string =>
-  list.map((c) => `${escapeMd(c.ticker)} ${rankText(c.previousRank, "new")} → ${rankText(c.currentRank, "out")}`).join(", ");
+const rankLine = (label: string, list: RankChange[]): string => `- ${label}: ${list.length === 0 ? "none" : list.map(rankChange).join("; ")}`;
+
+/** The entered and left lines for one cut-off; one "No stocks ..." line when both are empty. */
+function crossingLines(top: number, entered: RankChange[], left: RankChange[]): string[] {
+  if (entered.length === 0 && left.length === 0) return [`- No stocks entered or left the top ${top}`];
+  return [
+    ...(entered.length > 0 ? [rankLine(`Entered top ${top}`, entered)] : []),
+    ...(left.length > 0 ? [rankLine(`Left top ${top}`, left)] : []),
+  ];
+}
 
 const gapLines = (label: string, gaps: GapChange[]): string[] =>
   gaps.map((gap) => `- ${label} ${escapeMd(gap.name)}: gap ${pp(gap.previousGapPp)} to ${pp(gap.currentGapPp)} (${ppShown(gap.previousGapPp, gap.currentGapPp)})`);
@@ -91,11 +120,10 @@ const gapLines = (label: string, gaps: GapChange[]): string[] =>
 function comparisonLines(c: Comparison, driftMinPp: string): string[] {
   const movers = c.movers.map((m) => `- ${escapeMd(m.ticker)}: ${pct(m.previousPct)} to ${pct(m.currentPct)} (${ppShown(m.previousPct, m.currentPct)})`);
   const crossings = [
-    ...(c.enteredTop25.length > 0 ? [`- Entered top 25: ${rankChanges(c.enteredTop25)}`] : []),
-    ...(c.leftTop25.length > 0 ? [`- Left top 25: ${rankChanges(c.leftTop25)}`] : []),
-    ...(c.enteredTop50.length > 0 ? [`- Entered top 50: ${rankChanges(c.enteredTop50)}`] : []),
-    ...(c.leftTop50.length > 0 ? [`- Left top 50: ${rankChanges(c.leftTop50)}`] : []),
-    ...(c.climbers.length > 0 ? [`- Climbing: ${climbers(c.climbers)}`] : []),
+    ...crossingLines(25, c.enteredTop25, c.leftTop25),
+    ...crossingLines(50, c.enteredTop50, c.leftTop50),
+    rankLine("Climbers", c.climbers),
+    rankLine("Fallers", c.fallers),
   ];
   const { concentration } = c;
   return [
@@ -156,6 +184,7 @@ export function dataHealth(facts: BriefFacts): string {
           ...(folioprism.equityLookThroughPct === undefined
             ? []
             : [`- Equity look-through coverage: ${folioprism.equityLookThroughPct === null ? "n/a (no stocks held)" : pct(folioprism.equityLookThroughPct)}`]),
+          ...(folioprism.stockSharePct === null ? [] : [`- Stock share of portfolio (look-through): ${pct(folioprism.stockSharePct)}`]),
           `- Look-through coverage (whole portfolio): ${pct(folioprism.lookThroughPct)}`,
         ]
       : []),

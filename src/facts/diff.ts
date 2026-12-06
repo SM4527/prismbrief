@@ -5,14 +5,15 @@ import { dec, str } from "./decimal.ts";
 import type { Comparison, GapChange, Mover, RankChange } from "./types.ts";
 
 const MAX_MOVERS = 5;
-const MAX_CLIMBERS = 3;
 const LONG_GAP_DAYS = 21;
 const TOP = 25;
 
 export interface Thresholds {
   moverMinPp: string;
   driftMinPp: string;
-  rankClimbMin: number;
+  rankMinPlaces: number;
+  maxClimbers: number;
+  maxFallers: number;
 }
 
 type Breakdown = Snapshot["sectors"];
@@ -38,15 +39,19 @@ function ranks(snapshot: Snapshot): Map<string, number> {
 
 /**
  * Ticker moves between ranks. Absent from the current top 50 means "left top 50", never a change to 0.
- * Climbers are tickers in both top 50s that rose at least `climbMin` places and are not already listed.
+ * Climbers and fallers are tickers in both top 50s that moved at least `rankMinPlaces` places and are not already listed.
  */
-function rankMoves(previous: Snapshot, current: Snapshot, climbMin: number) {
+function rankMoves(previous: Snapshot, current: Snapshot, limits: Pick<Thresholds, "rankMinPlaces" | "maxClimbers" | "maxFallers">) {
   const old = ranks(previous);
   const now = ranks(current);
+  const oldPct = new Map(previous.top50.map((row) => [row.ticker, row.pct]));
+  const nowPct = new Map(current.top50.map((row) => [row.ticker, row.pct]));
   const change = (ticker: string): RankChange => ({
     ticker,
     previousRank: old.get(ticker) ?? null,
     currentRank: now.get(ticker) ?? null,
+    previousPct: oldPct.get(ticker) ?? null,
+    currentPct: nowPct.get(ticker) ?? null,
   });
   const byRank = (list: [string, number][]) => list.sort((a, b) => a[1] - b[1]).map(([t]) => change(t));
   const enteredTop25 = byRank([...now].filter(([t, r]) => r <= TOP && (old.get(t) ?? Infinity) > TOP));
@@ -54,12 +59,23 @@ function rankMoves(previous: Snapshot, current: Snapshot, climbMin: number) {
   const leftTop25 = byRank([...old].filter(([t, r]) => r <= TOP && (now.get(t) ?? 0) > TOP));
   const leftTop50 = byRank([...old].filter(([t]) => !now.has(t)));
   const listed = new Set([...enteredTop25, ...enteredTop50, ...leftTop25, ...leftTop50].map((c) => c.ticker));
-  const climbers = [...now]
-    .filter(([t, r]) => old.has(t) && !listed.has(t) && old.get(t)! - r >= climbMin)
-    .sort((a, b) => old.get(b[0])! - b[1] - (old.get(a[0])! - a[1]) || a[0].localeCompare(b[0]))
-    .slice(0, MAX_CLIMBERS)
-    .map(([t]) => change(t));
-  return { enteredTop25, enteredTop50, leftTop25, leftTop50, climbers };
+  /** Places gained (positive) or lost (negative) by tickers in both top 50s. */
+  const gained = (ticker: string): number => old.get(ticker)! - now.get(ticker)!;
+  const both = [...now.keys()].filter((t) => old.has(t) && !listed.has(t));
+  const top = (pick: (t: string) => number, max: number) =>
+    both
+      .filter((t) => pick(t) >= limits.rankMinPlaces)
+      .sort((a, b) => pick(b) - pick(a) || a.localeCompare(b))
+      .slice(0, max)
+      .map(change);
+  return {
+    enteredTop25,
+    enteredTop50,
+    leftTop25,
+    leftTop50,
+    climbers: top(gained, limits.maxClimbers),
+    fallers: top((t) => -gained(t), limits.maxFallers),
+  };
 }
 
 function gapChanges(previous: Breakdown, current: Breakdown, min: Decimal): GapChange[] {
@@ -89,7 +105,7 @@ export function compare(previous: Snapshot, current: Snapshot, thresholds: Thres
     date: previous.date,
     longGap: daysBetween(previous.date, current.date) > LONG_GAP_DAYS,
     movers: movers(previous, current, moverMin),
-    ...rankMoves(previous, current, thresholds.rankClimbMin),
+    ...rankMoves(previous, current, thresholds),
     concentration: {
       previousPct: previous.top10ConcentrationPct,
       currentPct: current.top10ConcentrationPct,

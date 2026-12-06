@@ -33,10 +33,15 @@ describe("sample mode", () => {
   it("fills defaults", () => {
     const config = parseConfig(sample, repo);
     expect(config.weekly.moverMinPp).toBe("0.10");
-    expect(config.weekly.rankClimbMin).toBe(5);
+    expect(config.weekly).toMatchObject({ rankMinPlaces: 3, maxClimbers: 5, maxFallers: 3, exposureMinPct: "0.01" });
     expect(config.weekly.fundHoldingsMaxDays).toBe(150);
     expect(config.weekly.minLookThroughPct).toBe("60");
     expect(config.pushover).toEqual({ enabled: false, detail: "counts" });
+  });
+
+  it("reads the deprecated rankClimbMin as rankMinPlaces", () => {
+    expect(parseConfig({ ...sample, weekly: { rankClimbMin: 7 } }, repo).weekly.rankMinPlaces).toBe(7);
+    expect(parseConfig({ ...sample, weekly: { rankClimbMin: 7, rankMinPlaces: 4 } }, repo).weekly.rankMinPlaces).toBe(4);
   });
 
   it("refuses other brief or state folders", () => {

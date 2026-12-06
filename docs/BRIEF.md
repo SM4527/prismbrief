@@ -4,15 +4,15 @@
 
 ## What's in a brief
 
-- Insider buys in stocks you hold, with your look-through exposure (direct plus via funds), ranked by signal score. A stock you do not hold shows as "not held · on your watchlist". Signals SignalPrism flags as round trips (bought and sold the same day) are never counted as buys; the section says how many were left out.
+- Insider buys in stocks you hold, with your look-through exposure (direct plus via funds), ranked by signal score. Below `weekly.exposureMinPct` the exposure reads "trace, index funds only" ("trace, direct holding" if you hold the stock itself) with no fund list; the signal stays. Above it, funds that round to 0.0% are left out and at most 3 funds show, then "+N more". The push counts only signals above the floor. A stock you do not hold shows as "not held · on your watchlist". Signals SignalPrism flags as round trips (bought and sold the same day) are never counted as buys; the section says how many were left out.
 - Insider clusters over the last 30 days.
-- What changed since the most recent earlier snapshot: top movers, entries and exits with ranks, climbers, concentration, sector and region gaps. The first run says it has nothing to compare with.
+- What changed since the most recent earlier snapshot: top movers, entered and left the top 25 and top 50, climbers and fallers (rank and percentage, at least `weekly.rankMinPlaces` places; up to `maxClimbers` and `maxFallers`), concentration, sector and region gaps. The first run says it has nothing to compare with.
 - Your rules: the portfolio rules you set in FolioPrism (targets, caps) that are breached, with days breached, over-limit tickers and "recovering", then any unknown rules and "N of M rules in range". If drift is not available the section says so in one line and the brief still renders.
-- Data health: price and poll freshness, parse errors, fund-holdings age, and a warning when equity look-through coverage is low (no stocks held: no warning). Both equity and whole-portfolio coverage are shown.
+- Data health: price and poll freshness, parse errors, fund-holdings age, and a warning when equity look-through coverage is low (no stocks held: no warning). Equity coverage, the stock share of the portfolio (US plus non-US stock allocation) and whole-portfolio coverage are shown.
 
 Equity coverage needs prism-mcp 0.4.1+ and FolioPrism 1.4.0+; with older versions the warning falls back to whole-portfolio coverage and says so.
 
-Drift needs prism-mcp 0.4.0+ and FolioPrism 1.4.0+. PrismBrief only reads the result; FolioPrism owns the rules and the math.
+Drift needs prism-mcp 0.4.0+ and FolioPrism 1.4.0+. PrismBrief only reads the result; FolioPrism owns the rules and the math. The Data health "Stock share of portfolio" line is the combined US + non-US stock figure.
 
 ## Daily watchdog
 

@@ -16,7 +16,7 @@ export interface Candidate {
 function toExposure(result: StockExposure, heldVia: HeldVia): Exposure {
   if (result.found && result.portfolioPct !== undefined) {
     const viaFunds = (result.viaFunds ?? []).map((fund) => ({ ticker: fund.ticker, pct: str(dec(fund.portfolioPct)) }));
-    return { state: "top50", pct: str(dec(result.portfolioPct)), viaFunds };
+    return { state: "ranked", pct: str(dec(result.portfolioPct)), viaFunds };
   }
   return heldVia ? { state: "below-top50" } : { state: "not-held" };
 }
@@ -58,3 +58,6 @@ export async function joinExposureOrUnavailable(
 
 export const exposureFor = (found: Map<string, Exposure>, ticker: string | null): Exposure =>
   (ticker && found.get(ticker)) || NOT_LOOKED_UP;
+
+/** A held stock whose total weight (direct plus funds) is below the floor, `minPct` in percent of portfolio. */
+export const isTrace = (exposure: Exposure, minPct: string): boolean => exposure.state === "ranked" && dec(exposure.pct).lt(minPct);

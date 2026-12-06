@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.4
+
+Quieter exposure lines and a fuller rank section. No change to what is stored: ranks are derived from the saved top 50, so existing snapshots work.
+
+- New `weekly.exposureMinPct` (default "0.01", percent of portfolio). A stock whose total look-through weight is below it shows "Your exposure: trace, index funds only" ("trace, direct holding" when you hold it directly), with no fund list. The signal or cluster stays. This covers stocks ranked beyond the top 50 (FolioPrism 1.5.0) as well.
+- Above the floor, funds that round to 0.0% are left out and at most 3 funds show, then "+N more".
+- The push's "insider buys in your holdings" count, and the tickers at the `tickers` and `detail` levels, skip signals below the floor.
+- "How your exposure moved": entered or left the top 25 and top 50 now show rank and percentage ("ACME #31 → #18 (+13), 0.42% → 0.61%"), with "No stocks entered or left the top 25" when there are none. New Fallers line. Climbers show up to 5 (was 3); fallers up to 3. Both need at least 3 places, shown within the top 50, ties sorted by ticker. A stock already listed as entering or leaving a cut-off is not repeated. Added the note "Rank changes with no trades usually mean relative price moves."
+- New `weekly.rankMinPlaces` (3), `maxClimbers` (5) and `maxFallers` (3). `rankClimbMin` is still accepted as the old name of `rankMinPlaces`. The default is now 3 (it was 5); a config that sets `rankClimbMin` keeps its value.
+- Data health shows "Stock share of portfolio (look-through)": US plus non-US stock allocation. "Look-through coverage (whole portfolio)" is unchanged; it is a different number.
+- Renamed the internal exposure state `top50` to `ranked` (it covers any ranked held stock). `--json` dry-run output uses the new name.
+- Tests for each rule; new synthetic fixture `synthetic_folioprism_stock_exposure.trace.json`. `docs/sample-brief.md` regenerated.
+
 ## 0.2.3
 
 Fixes the weekly run failing with `folioprism_stock_exposure returned data in an unexpected shape at viaFunds.0.name` on FolioPrism 1.5.0 (prism-mcp 0.6.0+). Older versions keep working.

@@ -8,34 +8,54 @@ import { deliver, fit, sendPush } from "../src/notify/pushover.ts";
 import { type FakePushover, startFakePushover } from "./fakes/pushover.ts";
 
 const signal = (ticker: string, role: string, pct: string | null): SignalFact =>
-  ({ ticker, role, exposure: pct ? { state: "top50", pct, viaFunds: [] } : { state: "below-top50" } }) as SignalFact;
+  ({ ticker, role, exposure: pct ? { state: "ranked", pct, viaFunds: [] } : { state: "below-top50" } }) as SignalFact;
 
 const facts = (signals: SignalFact[], warnings: string[] = []): BriefFacts =>
   ({ date: "2026-11-29", signals, clusters: [{}], health: { warnings } }) as unknown as BriefFacts;
 
 const env = { PUSHOVER_APP_TOKEN: "fake-token", PUSHOVER_USER_KEY: "fake-user" };
+const FLOOR = "0.01";
 const two = [signal("ACME", "CEO", "1.4349"), signal("BETA", "CFO", null)];
 
 describe("weeklyPush", () => {
   it("counts only, by default", () => {
-    const push = weeklyPush(facts(two), "counts");
+    const push = weeklyPush(facts(two), "counts", FLOOR);
     expect(push.title).toBe("PrismBrief · week to Sun Nov 29");
     expect(push.message).toBe("2 insider buys in your holdings · 1 cluster · data OK. Open your brief.");
     expect(push.priority).toBe(0);
   });
 
   it("adds tickers and roles, then exposure", () => {
-    expect(weeklyPush(facts(two), "tickers").message).toContain("ACME CEO, BETA CFO.");
-    expect(weeklyPush(facts(two), "detail").message).toContain("ACME CEO 1.4%, BETA CFO.");
+    expect(weeklyPush(facts(two), "tickers", FLOOR).message).toContain("ACME CEO, BETA CFO.");
+    expect(weeklyPush(facts(two), "detail", FLOOR).message).toContain("ACME CEO 1.4%, BETA CFO.");
   });
 
   it("uses singular wording and counts warnings", () => {
-    const push = weeklyPush(facts([signal("ACME", "CEO", null)], ["a", "b"]), "counts");
+    const push = weeklyPush(facts([signal("ACME", "CEO", null)], ["a", "b"]), "counts", FLOOR);
     expect(push.message).toBe("1 insider buy in your holdings · 1 cluster · 2 data warnings. Open your brief.");
   });
 
   it("is short and plain with no signals", () => {
-    expect(weeklyPush(facts([]), "tickers").message).toBe("0 insider buys in your holdings · 1 cluster · data OK. Open your brief.");
+    expect(weeklyPush(facts([]), "tickers", FLOOR).message).toBe("0 insider buys in your holdings · 1 cluster · data OK. Open your brief.");
+  });
+});
+
+describe("weeklyPush trace floor", () => {
+  const trace = signal("DUST", "CFO", "0.004");
+  const withTrace = [...two, trace];
+
+  it("does not count or name a signal below the floor", () => {
+    expect(weeklyPush(facts(withTrace), "counts", FLOOR).message).toBe("2 insider buys in your holdings · 1 cluster · data OK. Open your brief.");
+    expect(weeklyPush(facts(withTrace), "tickers", FLOOR).message).not.toContain("DUST");
+  });
+
+  it("counts a stock exactly at the floor", () => {
+    const atFloor = [signal("EDGE", "CEO", "0.01")];
+    expect(weeklyPush(facts(atFloor), "counts", FLOOR).message).toContain("1 insider buy in your holdings");
+  });
+
+  it("says 0 when every signal is trace", () => {
+    expect(weeklyPush(facts([trace]), "counts", FLOOR).message).toContain("0 insider buys in your holdings");
   });
 });
 

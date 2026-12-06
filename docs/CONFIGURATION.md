@@ -53,7 +53,8 @@ Keys and defaults live in `src/config.ts`. Unknown keys are refused. Minimal exa
 ```
 
 - `logDir`: optional, personal mode only, absolute and outside the repo. Default `~/.prismbrief/logs`. In sample mode logs always go to `logs` under the state folder (`./.state-sample/logs`).
-- `weekly.*`: `signalDays` (7), `clusterDays` (30), `moverMinPp` ("0.10"), `driftMinPp` ("0.5"), `rankClimbMin` (5), `fundHoldingsMaxDays` (150), `minLookThroughPct` ("60").
+- `weekly.*`: `signalDays` (7), `clusterDays` (30), `moverMinPp` ("0.10"), `driftMinPp` ("0.5"), `rankMinPlaces` (3), `maxClimbers` (5), `maxFallers` (3), `exposureMinPct` ("0.01"), `fundHoldingsMaxDays` (150), `minLookThroughPct` ("60").
+- `exposureMinPct` is a percent of the portfolio (the same unit as SignalPrism's `FUND_EXPOSURE_MIN_PCT`). `rankClimbMin` is the old name of `rankMinPlaces` and is still read.
 - `watchdog.*`: `priceStaleBusinessDays` (2), `pollStaleHours` (6), `graceIntervalSec` (120), `graceMaxSec` (600), `slowRepushDays` (7).
 - `pushover.*`: `enabled`, `detail`.
 

@@ -17,7 +17,7 @@ const signal = (overrides: Partial<SignalFact> = {}): SignalFact => ({
   badges: [],
   heldVia: "direct",
   secUrl: "https://www.sec.gov/Archives/example",
-  exposure: { state: "top50", pct: "1.4349", viaFunds: [{ ticker: "VTI", pct: "1.1" }, { ticker: "VXUS", pct: "0.3349" }] },
+  exposure: { state: "ranked", pct: "1.4349", viaFunds: [{ ticker: "VTI", pct: "1.1" }, { ticker: "VXUS", pct: "0.3349" }] },
   ...overrides,
 });
 
@@ -36,14 +36,15 @@ const comparison: Comparison = {
   date: "2026-11-22",
   longGap: false,
   movers: [{ ticker: "AAA", previousPct: "10", currentPct: "10.3149", changePp: "0.3149" }],
-  enteredTop25: [{ ticker: "NEW", previousRank: 31, currentRank: 24 }],
-  leftTop25: [{ ticker: "SLIP", previousRank: 22, currentRank: 29 }],
-  enteredTop50: [{ ticker: "FRESH", previousRank: null, currentRank: 47 }],
-  leftTop50: [{ ticker: "OLD", previousRank: 48, currentRank: null }],
+  enteredTop25: [{ ticker: "NEW", previousRank: 31, currentRank: 24, previousPct: "0.4249", currentPct: "0.6149" }],
+  leftTop25: [{ ticker: "SLIP", previousRank: 22, currentRank: 29, previousPct: "0.7", currentPct: "0.5" }],
+  enteredTop50: [{ ticker: "FRESH", previousRank: null, currentRank: 47, previousPct: null, currentPct: "0.2" }],
+  leftTop50: [{ ticker: "OLD", previousRank: 48, currentRank: null, previousPct: "0.2", currentPct: null }],
   climbers: [
-    { ticker: "LLY", previousRank: 40, currentRank: 33 },
-    { ticker: "COST", previousRank: 45, currentRank: 38 },
+    { ticker: "LLY", previousRank: 40, currentRank: 33, previousPct: "0.3", currentPct: "0.4" },
+    { ticker: "COST", previousRank: 45, currentRank: 38, previousPct: "0.25", currentPct: "0.3" },
   ],
+  fallers: [{ ticker: "PEP", previousRank: 10, currentRank: 15, previousPct: "1.1", currentPct: "0.9" }],
   concentration: { previousPct: "38.31", currentPct: "38.05", changePp: "-0.26" },
   sectorGaps: [{ name: "technology", previousGapPp: "11", currentGapPp: "11.6", changePp: "0.6" }],
   regionGaps: [],
@@ -76,6 +77,7 @@ const facts = (overrides: Partial<BriefFacts> = {}): BriefFacts => ({
       lookThroughPct: "98.76",
       equityLookThroughPct: "99.5",
       fundCoveredPct: "100",
+      stockSharePct: "89.4",
     },
     signalprism: { lastPollAt: "2026-11-29 13:00 ET", lastSuccessfulPollAt: "2026-11-29 13:00 ET", parseErrorsTotal: 2, lastError: null },
     warnings: [],
@@ -83,7 +85,7 @@ const facts = (overrides: Partial<BriefFacts> = {}): BriefFacts => ({
   ...overrides,
 });
 
-const render = (overrides: Partial<BriefFacts> = {}) => renderBrief(facts(overrides), { version: "0.0.0-test", driftMinPp: "0.5" });
+const render = (overrides: Partial<BriefFacts> = {}) => renderBrief(facts(overrides), { version: "0.0.0-test", driftMinPp: "0.5", exposureMinPct: "0.01" });
 
 describe("renderBrief", () => {
   it("rounds percentages to one decimal and shows the fund breakdown", () => {
@@ -110,9 +112,9 @@ describe("renderBrief", () => {
 
   it("shows a direct holding first, then funds", () => {
     const viaFunds = [{ ticker: "QQQ", pct: "2.0" }, { ticker: "ACME", pct: "6.2287" }];
-    const text = render({ signals: [signal({ exposure: { state: "top50", pct: "8.2", viaFunds } })] });
+    const text = render({ signals: [signal({ exposure: { state: "ranked", pct: "8.2", viaFunds } })] });
     expect(text).toContain("8.2% of portfolio · direct 6.2% · via QQQ 2.0%");
-    const fundsOnly = render({ signals: [signal({ exposure: { state: "top50", pct: "2", viaFunds: [{ ticker: "QQQ", pct: "2" }] } })] });
+    const fundsOnly = render({ signals: [signal({ exposure: { state: "ranked", pct: "2", viaFunds: [{ ticker: "QQQ", pct: "2" }] } })] });
     expect(fundsOnly).toContain("2.0% of portfolio · via QQQ 2.0%");
     expect(fundsOnly).not.toContain("· direct ");
   });
@@ -143,20 +145,94 @@ describe("renderBrief", () => {
     expect(render()).not.toContain("No sector or region gap changes");
     const skipped = render({ comparison: { ...comparison, sectorGaps: [], gapNote: "Benchmark changed; gaps skipped." } });
     expect(skipped).not.toContain("No sector or region gap changes");
-    expect(renderBrief(facts({ comparison: { ...comparison, sectorGaps: [] } }), { version: "v", driftMinPp: "0.75" })).toContain("≥ 0.75 pp");
+    expect(renderBrief(facts({ comparison: { ...comparison, sectorGaps: [] } }), { version: "v", driftMinPp: "0.75", exposureMinPct: "0.01" })).toContain("≥ 0.75 pp");
+  });
+
+  describe("trace exposure", () => {
+    const ranked = (pct: string, viaFunds: { ticker: string; pct: string }[]) => ({ state: "ranked", pct, viaFunds }) as const;
+    const exposureLine = (exposure: SignalFact["exposure"], overrides: Partial<SignalFact> = {}) =>
+      render({ signals: [signal({ exposure, ...overrides })] }).split("\n").find((line) => line.includes("Your exposure:"));
+
+    it("shows trace and no fund list below the floor, and keeps the signal", () => {
+      const text = render({ signals: [signal({ exposure: ranked("0.0042", [{ ticker: "VTI", pct: "0.003" }, { ticker: "FXAIX", pct: "0.0012" }]) })] });
+      expect(text).toContain("  Your exposure: trace, index funds only");
+      expect(text).not.toContain("VTI 0");
+      expect(text).toContain("**ACME**");
+    });
+
+    it("shows trace for a stock ranked beyond the top 50 (FolioPrism 1.5.0), the cluster row too", () => {
+      const beyond = ranked("0.0042", [{ ticker: "VTI", pct: "0.003" }, { ticker: "FXAIX", pct: "0.0012" }]);
+      const text = render({ signals: [], clusters: [{ ...cluster, exposure: beyond }] });
+      expect(text).toContain("  Your exposure: trace, index funds only");
+    });
+
+    it("says direct holding when there is one", () => {
+      expect(exposureLine(ranked("0.005", [{ ticker: "ACME", pct: "0.005" }]))).toBe("  Your exposure: trace, direct holding");
+    });
+
+    it("treats a total exactly at the floor as above it", () => {
+      expect(exposureLine(ranked("0.01", [{ ticker: "VTI", pct: "0.01" }]))).toBe("  Your exposure: <0.1% of portfolio");
+    });
+
+    it("compares the total, not a single fund", () => {
+      const line = exposureLine(ranked("0.3", [{ ticker: "VTI", pct: "0.004" }, { ticker: "QQQ", pct: "0.2" }]));
+      expect(line).toBe("  Your exposure: 0.3% of portfolio · via QQQ 0.2%");
+    });
+
+    it("leaves out funds that round to 0.0% and keeps a direct holding", () => {
+      const funds = [{ ticker: "QQQ", pct: "0.2" }, { ticker: "VTI", pct: "0.049" }, { ticker: "ACME", pct: "0.01" }];
+      expect(exposureLine(ranked("0.26", funds))).toBe("  Your exposure: 0.3% of portfolio · direct <0.1% · via QQQ 0.2%");
+    });
+
+    it("shows at most 3 funds, then how many more", () => {
+      const fund = (ticker: string) => ({ ticker, pct: "0.5" });
+      const four = ranked("2", ["A", "B", "C", "D"].map(fund));
+      expect(exposureLine(four)).toBe("  Your exposure: 2.0% of portfolio · via A 0.5%, B 0.5%, C 0.5%, +1 more");
+      const six = ranked("3", ["A", "B", "C", "D", "E", "F"].map(fund));
+      expect(exposureLine(six)).toContain("C 0.5%, +3 more");
+      expect(exposureLine(ranked("1.5", ["A", "B", "C"].map(fund)))).not.toContain("more");
+    });
+
+    it("does not count a direct holding among the 3 funds", () => {
+      const funds = [{ ticker: "ACME", pct: "1" }, ...["A", "B", "C"].map((ticker) => ({ ticker, pct: "0.5" }))];
+      expect(exposureLine(ranked("2.5", funds))).toBe("  Your exposure: 2.5% of portfolio · direct 1.0% · via A 0.5%, B 0.5%, C 0.5%");
+    });
+
+    it("keeps the exposure of a stock in old FolioPrism that has no percentage", () => {
+      expect(exposureLine({ state: "below-top50" })).toBe("  Your exposure: held, below top 50");
+    });
   });
 
   it("says when exposure could not be read this week", () => {
     expect(render({ signals: [signal({ exposure: { state: "unavailable" } })] })).toContain("Your exposure: exposure unavailable this week");
   });
 
-  it("shows a tiny positive exposure as <0.1%", () => {
-    const text = render({ signals: [signal({ exposure: { state: "top50", pct: "0.04", viaFunds: [{ ticker: "VTI", pct: "0.04" }] } })] });
-    expect(text).toContain("<0.1% of portfolio · via VTI <0.1%");
+  it("shows a tiny positive exposure above the floor as <0.1%, without funds that round to 0.0%", () => {
+    const text = render({ signals: [signal({ exposure: { state: "ranked", pct: "0.04", viaFunds: [{ ticker: "VTI", pct: "0.04" }] } })] });
+    expect(text).toContain("Your exposure: <0.1% of portfolio\n");
   });
 
-  it("omits the Climbing line when nobody qualifies", () => {
-    expect(render({ comparison: { ...comparison, climbers: [] } })).not.toContain("Climbing");
+  it("says none for the climbers and fallers when nobody qualifies", () => {
+    const text = render({ comparison: { ...comparison, climbers: [], fallers: [] } });
+    expect(text).toContain("- Climbers: none");
+    expect(text).toContain("- Fallers: none");
+  });
+
+  it("says so when no stock entered or left the top 25 or the top 50", () => {
+    const none = { ...comparison, enteredTop25: [], leftTop25: [], enteredTop50: [], leftTop50: [] };
+    const text = render({ comparison: none });
+    expect(text).toContain("- No stocks entered or left the top 25");
+    expect(text).toContain("- No stocks entered or left the top 50");
+    expect(text).not.toContain("Entered top");
+    const onlyLeft = render({ comparison: { ...none, leftTop25: comparison.leftTop25 } });
+    expect(onlyLeft).toContain("- Left top 25: SLIP");
+    expect(onlyLeft).not.toContain("No stocks entered or left the top 25");
+  });
+
+  it("shows the stock share and the coverage lines", () => {
+    const text = render();
+    expect(text).toContain("- Stock share of portfolio (look-through): 89.4%");
+    expect(text).toContain("- Look-through coverage (whole portfolio): 98.8%");
   });
 
   it("shows public insider amounts and names the comparison date", () => {
@@ -164,11 +240,13 @@ describe("renderBrief", () => {
     expect(text).toContain("bought $180,000 on 2026-11-24");
     expect(text).toContain("$1.2M total");
     expect(text).toContain("changes since Sun Nov 22");
-    expect(text).toContain("Entered top 25: NEW (#31 → #24)");
-    expect(text).toContain("Left top 25: SLIP (#22 → #29)");
-    expect(text).toContain("Entered top 50: FRESH (new → #47)");
-    expect(text).toContain("Left top 50: OLD (#48 → out)");
-    expect(text).toContain("Climbing: LLY #40 → #33, COST #45 → #38");
+    expect(text).toContain("- Entered top 25: NEW #31 → #24 (+7), 0.42% → 0.61%");
+    expect(text).toContain("- Left top 25: SLIP #22 → #29 (−7), 0.70% → 0.50%");
+    expect(text).toContain("- Entered top 50: FRESH new → #47 (0.20%)");
+    expect(text).toContain("- Left top 50: OLD #48 → out (was 0.20%)");
+    expect(text).toContain("- Climbers: LLY #40 → #33 (+7), 0.30% → 0.40%; COST #45 → #38 (+7), 0.25% → 0.30%");
+    expect(text).toContain("- Fallers: PEP #10 → #15 (−5), 1.10% → 0.90%");
+    expect(text).toContain("Rank changes with no trades usually mean relative price moves.");
     expect(text).toContain("technology: gap +11.0 pp to +11.6 pp (+0.6 pp)");
   });
 
@@ -215,7 +293,7 @@ describe("renderBrief", () => {
   it("escapes Markdown in names from outside data", () => {
     const name = "A|B *Holdings* [Co]";
     const text = render({
-      signals: [signal({ company: name, insiders: [name], exposure: { state: "top50", pct: "1", viaFunds: [{ ticker: name, pct: "1" }] } })],
+      signals: [signal({ company: name, insiders: [name], exposure: { state: "ranked", pct: "1", viaFunds: [{ ticker: name, pct: "1" }] } })],
       clusters: [{ ...cluster, company: name }],
     });
     const escaped = "A\\|B \\*Holdings\\* \\[Co\\]";

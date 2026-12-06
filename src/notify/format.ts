@@ -1,5 +1,6 @@
 import { dayLabel, pct } from "../render/format.ts";
 import { dec } from "../facts/decimal.ts";
+import { isTrace } from "../facts/exposure.ts";
 import type { BriefFacts, SignalFact } from "../facts/types.ts";
 import type { DriftRule } from "../mcp/schemas.ts";
 import type { PushMessage } from "./pushover.ts";
@@ -11,15 +12,15 @@ const plural = (count: number, one: string, many = `${one}s`): string => `${coun
 /** "ACME CEO", plus " 1.4%" at the detail level when the stock is in the look-through top 50. */
 function signalText(signal: SignalFact, detail: PushDetail): string {
   const base = `${signal.ticker ?? "no ticker"} ${signal.role}`;
-  return detail === "detail" && signal.exposure.state === "top50" ? `${base} ${pct(signal.exposure.pct)}` : base;
+  return detail === "detail" && signal.exposure.state === "ranked" ? `${base} ${pct(signal.exposure.pct)}` : base;
 }
 
 /**
  * The weekly push. `counts` has no names; `tickers` adds tickers and roles; `detail` adds each ticker's exposure.
- * Portfolio amounts never appear.
+ * Signals in stocks below the exposure floor are not counted or named. Portfolio amounts never appear.
  */
-export function weeklyPush(facts: BriefFacts, detail: PushDetail): PushMessage {
-  const signals = facts.signals ?? [];
+export function weeklyPush(facts: BriefFacts, detail: PushDetail, exposureMinPct: string): PushMessage {
+  const signals = (facts.signals ?? []).filter((signal) => !isTrace(signal.exposure, exposureMinPct));
   const warnings = facts.health.warnings.length;
   const counts = [
     plural(signals.length, "insider buy", "insider buys") + " in your holdings",

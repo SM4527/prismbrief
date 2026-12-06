@@ -24,16 +24,26 @@ const ConfigSchema = z.strictObject({
       clusterDays: z.number().int().default(30),
       moverMinPp: z.string().default("0.10"),
       driftMinPp: z.string().default("0.5"),
-      rankClimbMin: z.number().int().default(5),
+      rankMinPlaces: z.number().int().optional(),
+      /** Deprecated name for `rankMinPlaces`; still read when `rankMinPlaces` is not set. */
+      rankClimbMin: z.number().int().optional(),
+      maxClimbers: z.number().int().default(5),
+      maxFallers: z.number().int().default(3),
+      /** Percent of portfolio. Below it a stock's exposure shows as "trace". */
+      exposureMinPct: z.string().default("0.01"),
       fundHoldingsMaxDays: z.number().int().default(150),
       minLookThroughPct: z.string().default("60"),
     })
+    .transform(({ rankClimbMin, rankMinPlaces, ...rest }) => ({ ...rest, rankMinPlaces: rankMinPlaces ?? rankClimbMin ?? 3 }))
     .default({
       signalDays: 7,
       clusterDays: 30,
       moverMinPp: "0.10",
       driftMinPp: "0.5",
-      rankClimbMin: 5,
+      rankMinPlaces: 3,
+      maxClimbers: 5,
+      maxFallers: 3,
+      exposureMinPct: "0.01",
       fundHoldingsMaxDays: 150,
       minLookThroughPct: "60",
     }),
