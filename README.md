@@ -1,7 +1,7 @@
 # PrismBrief
 
 [![ci](https://img.shields.io/github/actions/workflow/status/SM4527/prismbrief/ci.yml?branch=main&label=ci&logo=github)](https://github.com/SM4527/prismbrief/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/SM4527/prismbrief?color=yellow)](LICENSE)
+[![license](https://img.shields.io/github/license/SM4527/prismbrief?label=license&color=yellow)](LICENSE)
 [![release](https://img.shields.io/github/v/release/SM4527/prismbrief?color=orange)](https://github.com/SM4527/prismbrief/releases)
 
 **A weekly brief on your portfolio: insider buys in what you hold, how your exposure moved, and which of your own rules broke. Plus a daily watchdog that only pings you when something breaks.**
@@ -70,7 +70,7 @@ flowchart LR
 
 PrismBrief only talks to prism-mcp over stdio, validates every result with zod, and does all the math with decimal.js, so the same inputs always give the same brief. Business days follow the NYSE calendar in `America/New_York`. Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-**Tech stack:** TypeScript (strict) on Node 24, the MCP TypeScript SDK, zod, decimal.js and Vitest. No database, no web framework, no Docker.
+**Tech stack:** TypeScript (strict) on Node 24, the MCP TypeScript SDK, `zod`, `decimal.js` and Vitest. No database, no web framework, no Docker.
 
 ## The Prism suite
 
