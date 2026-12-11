@@ -95,6 +95,10 @@ PrismBrief is a personal research tool, not investment advice. Every brief repea
 
 PrismBrief was built with [Claude Code](https://claude.com/claude-code), one milestone at a time in plan mode, with tests, lint and a privacy scan at every step.
 
+## Feedback
+
+Running it on the sample stacks or your own? [Open an issue](https://github.com/SM4527/prismbrief/issues/new/choose) to report a bug, a brief section that reads wrong, or a feature you'd like. Please paste briefs from the sample stacks (`--dry-run`), not your personal ones.
+
 If PrismBrief is useful to you, a ⭐ helps others find it.
 
 ## License
