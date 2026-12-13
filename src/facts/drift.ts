@@ -1,5 +1,5 @@
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { folioprismDrift, SchemaError, ToolError } from "../mcp/client.ts";
+import { folioprismDrift, SchemaError, ToolError, ToolMissingError } from "../mcp/client.ts";
 import type { DriftResult, DriftRule } from "../mcp/schemas.ts";
 import type { DriftState } from "../state/drift.ts";
 import { driftTransitions } from "../watchdog/drift.ts";
@@ -7,13 +7,13 @@ import { daysBetween, etDate } from "./dates.ts";
 import type { DriftFacts, DriftRuleFact } from "./types.ts";
 
 /**
- * The drift rules, or null when the tool is missing or errors (an older prism-mcp or FolioPrism). A bad shape also
- * gives null, with a line added to `problems` for Data health.
+ * The drift rules, or null when the tool is missing (an older prism-mcp, not a fault). A tool error or a bad shape
+ * also gives null, with a line added to `problems` for Data health.
  */
 export async function readDrift(client: Client, problems: string[]): Promise<DriftResult | null> {
   return folioprismDrift(client).catch((error: unknown) => {
-    if (error instanceof ToolError) return null;
-    if (!(error instanceof SchemaError)) throw error;
+    if (error instanceof ToolMissingError) return null;
+    if (!(error instanceof ToolError || error instanceof SchemaError)) throw error;
     problems.push(`${error.message}; drift unavailable this week.`);
     return null;
   });

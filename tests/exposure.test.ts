@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { joinExposure, joinExposureOrUnavailable, MAX_EXPOSURE_CALLS } from "../src/facts/exposure.ts";
-import { SchemaError } from "../src/mcp/client.ts";
+import { SchemaError, ToolError } from "../src/mcp/client.ts";
 import { StockExposureResult } from "../src/mcp/schemas.ts";
 import { REPO_ROOT } from "../src/paths.ts";
 
@@ -54,6 +54,37 @@ describe("joinExposureOrUnavailable", () => {
     expect(asked).toEqual(["AAPL"]);
     expect([...result]).toEqual([["AAPL", { state: "unavailable" }], ["PFE", { state: "unavailable" }]]);
     expect(problems).toEqual(["folioprism_stock_exposure returned data in an unexpected shape at viaFunds.0.name; exposure unavailable this week."]);
+  });
+
+  it("skips only the ticker whose lookup errored and counts it", async () => {
+    const problems: string[] = [];
+    const result = await joinExposureOrUnavailable(
+      candidates,
+      async (ticker) => {
+        if (ticker === "PFE") throw new ToolError("folioprism_stock_exposure returned an error");
+        return lookup(ticker);
+      },
+      problems,
+    );
+    expect(result.get("AAPL")).toMatchObject({ state: "ranked" });
+    expect(result.get("PFE")).toEqual({ state: "unavailable" });
+    expect(problems).toEqual(["Exposure unavailable for 1 ticker."]);
+  });
+
+  it("blanks the section when every lookup errored", async () => {
+    const problems: string[] = [];
+    const failing = async () => {
+      throw new ToolError("folioprism_stock_exposure returned an error");
+    };
+    const result = await joinExposureOrUnavailable(candidates, failing, problems);
+    expect([...result]).toEqual([["AAPL", { state: "unavailable" }], ["PFE", { state: "unavailable" }]]);
+    expect(problems).toEqual(["Exposure unavailable this week."]);
+  });
+
+  it("adds no warning when nothing was looked up", async () => {
+    const problems: string[] = [];
+    await joinExposureOrUnavailable([{ ticker: null, heldVia: null }], lookup, problems);
+    expect(problems).toEqual([]);
   });
 
   it("still throws any other error", async () => {

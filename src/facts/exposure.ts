@@ -1,4 +1,4 @@
-import { SchemaError } from "../mcp/client.ts";
+import { SchemaError, ToolError } from "../mcp/client.ts";
 import type { StockExposure } from "../mcp/schemas.ts";
 import { dec, str } from "./decimal.ts";
 import type { Exposure, HeldVia } from "./types.ts";
@@ -33,14 +33,20 @@ export async function joinExposure(
   for (const { ticker, heldVia } of candidates) if (ticker && !first.has(ticker)) first.set(ticker, heldVia);
   const found = new Map<string, Exposure>();
   for (const [ticker, heldVia] of [...first].slice(0, MAX_EXPOSURE_CALLS)) {
-    found.set(ticker, toExposure(await lookup(ticker), heldVia));
+    try {
+      found.set(ticker, toExposure(await lookup(ticker), heldVia));
+    } catch (error) {
+      if (!(error instanceof ToolError)) throw error;
+      found.set(ticker, UNAVAILABLE);
+    }
   }
   return found;
 }
 
 /**
- * Like `joinExposure`, but a schema mismatch in the exposure tool does not fail the run: every candidate becomes
- * `unavailable` (the same tool would fail the same way) and `problems` gets one line for Data health.
+ * Like `joinExposure`, but errors in the exposure tool do not fail the run. A schema mismatch makes every candidate
+ * `unavailable` (the same tool would fail the same way). A tool error makes only that ticker `unavailable`. Either way
+ * `problems` gets one line for Data health: counts only, never the ticker or the error text.
  */
 export async function joinExposureOrUnavailable(
   candidates: Candidate[],
@@ -48,7 +54,12 @@ export async function joinExposureOrUnavailable(
   problems: string[],
 ): Promise<Map<string, Exposure>> {
   try {
-    return await joinExposure(candidates, lookup);
+    const found = await joinExposure(candidates, lookup);
+    const failed = [...found.values()].filter((exposure) => exposure.state === "unavailable").length;
+    if (failed === 0) return found;
+    if (failed === found.size) problems.push("Exposure unavailable this week.");
+    else problems.push(`Exposure unavailable for ${failed} ${failed === 1 ? "ticker" : "tickers"}.`);
+    return found;
   } catch (error) {
     if (!(error instanceof SchemaError)) throw error;
     problems.push(`${error.message}; exposure unavailable this week.`);
