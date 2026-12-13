@@ -69,6 +69,35 @@ describe("buildFacts", () => {
     expect(facts.health.folioprism).not.toBeNull();
   });
 
+  it("skips one ticker whose exposure call errored and keeps the rest", async () => {
+    const { facts } = await build(["--scenario", "signals", "--exposure", "error-one"]);
+    expect(facts.signals?.map((s) => [s.ticker, s.exposure.state])).toEqual([["ZETA", "unavailable"], ["AAPL", "ranked"]]);
+    expect(facts.health.warnings).toContain("Exposure unavailable for 1 ticker.");
+    expect(facts.health.warnings.filter((w) => w.startsWith("Exposure"))).toHaveLength(1);
+  });
+
+  it("blanks exposure when every call errored, without failing", async () => {
+    const { facts } = await build(["--scenario", "signals", "--exposure", "error"]);
+    expect(facts.signals?.map((s) => s.exposure)).toEqual([{ state: "unavailable" }, { state: "unavailable" }]);
+    expect(facts.health.warnings).toContain("Exposure unavailable this week.");
+  });
+
+  it("degrades only drift when that tool errors and flags it in Data health", async () => {
+    const { facts } = await build(["--drift", "error"]);
+    expect(facts.drift).toBeNull();
+    expect(facts.health.warnings).toContain("folioprism_drift returned an error; drift unavailable this week.");
+  });
+
+  it("does not warn when the drift tool is missing", async () => {
+    const { facts } = await build(["--drift", "missing"]);
+    expect(facts.drift).toBeNull();
+    expect(facts.health.warnings.some((w) => w.includes("drift"))).toBe(false);
+  });
+
+  it("still fails when a core tool errors", async () => {
+    await expect(build(["--scenario", "recent-error"])).rejects.toThrow("signalprism_recent returned an error");
+  });
+
   it("degrades only drift on a schema mismatch in that tool and flags it in Data health", async () => {
     const { facts } = await build(["--drift", "bad-shape"]);
     expect(facts.drift).toBeNull();

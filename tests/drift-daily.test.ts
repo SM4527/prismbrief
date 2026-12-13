@@ -157,6 +157,11 @@ describe("the weekly brief", () => {
     }
   });
 
+  it("warns in Data health when the drift tool errors, but not when it is missing", async () => {
+    expect(await briefAfter("error")).toContain("folioprism\\_drift returned an error; drift unavailable this week.");
+    expect(await briefAfter("missing")).not.toContain("drift unavailable this week");
+  });
+
   it("degrades the Your rules section on a drift result in the wrong shape", async () => {
     expect(await runWeekly(configWith("bad-shape"), { dryRun: false, json: false }, SUNDAY, async () => true)).toBe(0);
   });

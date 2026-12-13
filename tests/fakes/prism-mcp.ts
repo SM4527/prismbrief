@@ -1,8 +1,9 @@
 /**
  * Fake prism-mcp: a stdio MCP server serving the fixtures in tests/fixtures/mcp. Run by Node's built-in type stripping.
  * Options: --stack sample|personal, --detail percent|full, --config (accepted, ignored),
- * --scenario signals|round-trip|null-poll|app-unreachable|no-signalprism-status|bad-shape|tool-error,
- * --exposure ok (default)|bad-shape (exposure data in the wrong shape)|trace (ZETA is ranked beyond the top 50 at 0.0042%),
+ * --scenario signals|round-trip|null-poll|app-unreachable|no-signalprism-status|bad-shape|tool-error (folioprism_summary isError)|recent-error (signalprism_recent isError),
+ * --exposure ok (default)|bad-shape (exposure data in the wrong shape)|trace (ZETA is ranked beyond the top 50 at 0.0042%)
+ *   |error-one (isError for ZETA only)|error (isError for every ticker),
  * --drift ok (default)|breached|recovering|unknown|two|gone|error|missing|bad-shape.
  * The drift variants are derived from the captured breach (folioprism_drift.json): rule 12 is the single-stock cap.
  */
@@ -54,7 +55,10 @@ serve("prism_status", () => {
 if (scenario !== "no-signalprism-status") {
   serve("signalprism_status", () => (scenario === "bad-shape" ? { reachable: "yes" } : load(pick("signalprism_status", "signalprism_status"))));
 }
-serve("signalprism_recent", () => load(pick("signalprism_recent", "signalprism_recent")), {
+serve("signalprism_recent", () => {
+  if (scenario === "recent-error") throw new Error("fake failure");
+  return load(pick("signalprism_recent", "signalprism_recent"));
+}, {
   days: z.number().optional(),
   heldOnly: z.boolean().optional(),
 });
@@ -70,6 +74,7 @@ serve(
   "folioprism_stock_exposure",
   ({ ticker }) => {
     if (values.exposure === "bad-shape") return { found: true, ticker, portfolioPct: "high" };
+    if (values.exposure === "error" || (values.exposure === "error-one" && ticker.toUpperCase() === "ZETA")) throw new Error("fake failure");
     if (values.exposure === "trace" && ticker.toUpperCase() === "ZETA") return load("synthetic_folioprism_stock_exposure.trace");
     const held = load("folioprism_stock_exposure_held");
     return ticker.toUpperCase() === held.ticker ? held : { ...load("folioprism_stock_exposure_absent"), ticker };

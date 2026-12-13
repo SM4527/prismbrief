@@ -56,8 +56,9 @@ function toSnapshot(date: string, folio: Folio): Snapshot {
 
 /**
  * Call the tools in a fixed order and compute every fact in code. An app that prism-mcp reports as
- * down gets empty sections. A validation failure in the exposure or drift tool degrades only that section and is
- * flagged in Data health; in any other tool it throws, so there is never a guessed brief.
+ * down gets empty sections. An error or validation failure in the exposure or drift tool degrades only that section
+ * (one ticker, for a tool error in exposure) and is flagged in Data health; in any other tool it throws, so there is
+ * never a guessed brief.
  */
 export async function buildFacts(
   client: Client,

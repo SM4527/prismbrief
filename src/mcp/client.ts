@@ -38,6 +38,9 @@ export const observeCalls = (fn: typeof observer): void => {
 /** A tool answered with an error (as opposed to returning data in the wrong shape). */
 export class ToolError extends Error {}
 
+/** prism-mcp does not offer the tool at all (an older version), as opposed to the tool answering with an error. */
+export class ToolMissingError extends ToolError {}
+
 /** A tool returned data that does not match its schema. */
 export class SchemaError extends Error {}
 
@@ -97,7 +100,7 @@ export const folioprismStockExposure = (client: Client, ticker: string) =>
  */
 export async function folioprismDrift(client: Client): Promise<DriftResult> {
   await requireTools(client, ["folioprism_drift"]).catch((error: Error) => {
-    throw new ToolError(`${error.message}; needs prism-mcp 0.4.0`);
+    throw new ToolMissingError(`${error.message}; needs prism-mcp 0.4.0`);
   });
   return call(client, "folioprism_drift", {}, DriftResult);
 }

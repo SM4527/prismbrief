@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.5
+
+An error from the exposure or drift tool now blanks only that section (Data health shows a warning, and the push says so) instead of failing the weekly brief. Core tools still fail the run.
+
+- One failing `folioprism_stock_exposure` call skips that ticker ("Exposure unavailable for N tickers." in Data health, counts only); if every call fails the section shows "Exposure unavailable this week."
+- A `folioprism_drift` error blanks "Your rules" with a Data health warning. A missing drift tool (older prism-mcp) still shows "not available" with no warning.
+- The weekly push already counts Data health warnings ("1 data warning"); exit code stays 0.
+
 ## 0.2.4
 
 Quieter exposure lines and a fuller rank section. No change to what is stored: ranks are derived from the saved top 50, so existing snapshots work.

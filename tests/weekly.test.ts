@@ -104,6 +104,46 @@ describe("runWeekly pushes and records", () => {
   });
 });
 
+describe("runWeekly degrades a section on a tool error", () => {
+  const logText = (config: ReturnType<typeof tempConfig>) => readFileSync(path.join(config.logDir, readdirSync(config.logDir)[0]!), "utf8");
+  const brief = (config: ReturnType<typeof tempConfig>) => readFileSync(path.join(config.briefDir, "latest.md"), "utf8");
+
+  it("one failing exposure ticker keeps the others, warns in the brief and the push, and logs no error text", async () => {
+    const config = withFake(tempConfig(), "--scenario", "signals", "--exposure", "error-one");
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { sent, send } = recorder();
+    expect(await runWeekly(config, options, NOW, send)).toBe(0);
+    expect(brief(config)).toContain("Exposure unavailable for 1 ticker.");
+    expect(brief(config)).toContain("11.2%");
+    expect(sent[0]?.message).toContain("2 data warnings");
+    expect(logText(config)).not.toContain("fake failure");
+    expect(logText(config)).not.toContain("Exposure unavailable");
+  });
+
+  it("every exposure call failing still writes the brief", async () => {
+    const config = withFake(tempConfig(), "--scenario", "signals", "--exposure", "error");
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    expect(await runWeekly(config, options, NOW, async () => true)).toBe(0);
+    expect(brief(config)).toContain("Exposure unavailable this week.");
+  });
+
+  it("a drift tool error blanks the drift section and still writes the brief", async () => {
+    const config = withFake(tempConfig(), "--drift", "error");
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    expect(await runWeekly(config, options, NOW, async () => true)).toBe(0);
+    expect(brief(config)).toContain("Drift rules are not available");
+    expect(brief(config)).toContain("folioprism\\_drift returned an error; drift unavailable this week.");
+  });
+
+  it("a core tool error still fails the run", async () => {
+    const config = withFake(tempConfig(), "--scenario", "recent-error");
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const { sent, send } = recorder();
+    expect(await runWeekly(config, options, NOW, send)).toBe(1);
+    expect(sent[0]?.message).toBe("PrismBrief weekly failed: signalprism_recent returned an error");
+  });
+});
+
 describe("runWeekly failures", () => {
   it("pushes the reason once, writes no brief, records it, and says recovered once", async () => {
     const config = tempConfig();
