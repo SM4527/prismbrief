@@ -12,6 +12,8 @@ PrismBrief is a scheduled local CLI that reads your self-hosted [FolioPrism](htt
 
 *Sample data only: the image comes from fixtures and the sample stacks. Full text: [docs/sample-brief.md](docs/sample-brief.md).*
 
+**New to the Prism apps?** Start with [FolioPrism](https://github.com/SM4527/folioprism), which works alone. PrismBrief is the add-on for when FolioPrism, SignalPrism and Prism MCP are already running. You can read a [full sample brief](docs/sample-brief.md) without installing anything.
+
 ## What's in a brief
 
 - **Insider buys in stocks you hold,** with your look-through exposure (direct plus via funds), ranked by signal score. Same-day round trips are never counted as buys.
@@ -36,6 +38,8 @@ node dist/cli.js run weekly --dry-run     # prints a brief; writes and sends not
 ```
 
 With no config, PrismBrief uses [config.example.json](config.example.json): sample stacks only, never a real push.
+
+Useful? A ⭐ helps other people find it. Something broken or confusing? [Tell me](https://github.com/SM4527/prismbrief/issues/new/choose).
 
 ## Use it for real
 
@@ -98,8 +102,6 @@ PrismBrief was built with [Claude Code](https://claude.com/claude-code), one mil
 ## Feedback
 
 Running it on the sample stacks or your own? [Open an issue](https://github.com/SM4527/prismbrief/issues/new/choose) to report a bug, a brief section that reads wrong, or a feature you'd like. Please paste briefs from the sample stacks (`--dry-run`), not your personal ones.
-
-If PrismBrief is useful to you, a ⭐ helps others find it.
 
 ## License
 
