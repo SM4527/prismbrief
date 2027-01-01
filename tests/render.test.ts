@@ -63,6 +63,7 @@ const facts = (overrides: Partial<BriefFacts> = {}): BriefFacts => ({
   signalsTruncated: false,
   roundTripsExcluded: 0,
   clusters: [cluster],
+  pastSignals: { state: "ok", benchmark: "SPY", lookBackDays: 400, truncated: false, horizons: [] },
   comparison,
   comparisonNote: null,
   drift: { breached: [], unknown: [], inRange: 6, total: 6 },

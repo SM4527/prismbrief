@@ -8,9 +8,12 @@
 - Insider clusters over the last 30 days.
 - What changed since the most recent earlier snapshot: top movers, entered and left the top 25 and top 50, climbers and fallers (rank and percentage, at least `weekly.rankMinPlaces` places; up to `maxClimbers` and `maxFallers`), concentration, sector and region gaps. The first run says it has nothing to compare with.
 - Your rules: the portfolio rules you set in FolioPrism (targets, caps) that are breached, with days breached, over-limit tickers and "recovering", then any unknown rules and "N of M rules in range". If drift is not available the section says so in one line and the brief still renders.
+- How past signals did: for insider buys at every company on the watch list now or earlier (held or not) filed in the last 400 days, the price return after filing against SPY at 30 and 90 days. Each line gives the number of signals and companies, the median difference and the share that beat SPY; the line below counts each company once, by its median, since signals in one company move together. A company with 25% or more of the signals is named. Fewer than 10 results show no median. These are past results, not a prediction, and nothing in the brief is ranked by them.
 - Data health: price and poll freshness, parse errors, fund-holdings age, and a warning when equity look-through coverage is low (no stocks held: no warning). Equity coverage, the stock share of the portfolio (US plus non-US stock allocation) and whole-portfolio coverage are shown.
 
 Equity coverage needs prism-mcp 0.4.1+ and FolioPrism 1.4.0+; with older versions the warning falls back to whole-portfolio coverage and says so.
+
+Past returns need prism-mcp 0.8.0+ and SignalPrism 0.5.0+. SignalPrism computes each return; PrismBrief only summarizes them. At most 200 signals are read (the newest), and the section says so when older ones are cut off. Counts can differ slightly from SignalPrism's Score check, which has no 400-day limit.
 
 Drift needs prism-mcp 0.4.0+ and FolioPrism 1.4.0+. PrismBrief only reads the result; FolioPrism owns the rules and the math. The Data health "Stock share of portfolio" line is the combined US + non-US stock figure.
 

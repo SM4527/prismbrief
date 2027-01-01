@@ -11,6 +11,7 @@ import { compare } from "./diff.ts";
 import { buildDriftFacts, readDrift } from "./drift.ts";
 import { exposureFor, joinExposureOrUnavailable } from "./exposure.ts";
 import { buildHealth, stockSharePct } from "./health.ts";
+import { readPastSignals } from "./past-signals.ts";
 import type { BriefFacts, ClusterFact, SignalFact } from "./types.ts";
 
 export interface Built {
@@ -56,7 +57,7 @@ function toSnapshot(date: string, folio: Folio): Snapshot {
 
 /**
  * Call the tools in a fixed order and compute every fact in code. An app that prism-mcp reports as
- * down gets empty sections. An error or validation failure in the exposure or drift tool degrades only that section
+ * down gets empty sections. An error or validation failure in exposure, drift or past returns degrades only that section
  * (one ticker, for a tool error in exposure) and is flagged in Data health; in any other tool it throws, so there is
  * never a guessed brief.
  */
@@ -73,6 +74,7 @@ export async function buildFacts(
   const problems: string[] = [];
   const driftResult = folio ? await readDrift(client, problems) : null;
   const signal = up("signalprism") ? await readSignal(client, config) : null;
+  const pastSignals = signal ? await readPastSignals(client, problems) : null;
   const date = etDate(now);
 
   const allSignals = signal?.recent.signals ?? [];
@@ -124,6 +126,7 @@ export async function buildFacts(
     signalsTruncated: signal?.recent.truncated ?? false,
     roundTripsExcluded: allSignals.length - signals.length,
     clusters: signal && clusterFacts,
+    pastSignals,
     comparison,
     comparisonNote: folio ? previous.note : "FolioPrism did not answer; no comparison.",
     drift: driftResult && buildDriftFacts(driftResult, driftState, now),

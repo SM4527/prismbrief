@@ -20,6 +20,7 @@ PrismBrief is a scheduled local CLI that reads your self-hosted [FolioPrism](htt
 - **Insider clusters** over the last 30 days.
 - **How your exposure moved** since the last snapshot: top movers, rank moves (entries, exits, climbers, fallers), sector and region gaps.
 - **Your rules:** which of the targets and caps you set in FolioPrism are breached, and for how long.
+- **How past signals did:** insider buys at your watch-list companies against SPY, 30 and 90 days after filing, by signal and by company. Past results, not a prediction.
 - **Data health:** price and poll freshness, parse errors, fund-holdings age, look-through coverage and the stock share of the portfolio.
 
 The **daily watchdog** checks that everything is running and fresh, and sends a Pushover alert only when a check fails, keeps failing or recovers, or when a portfolio rule is breached or back in range. More: [docs/BRIEF.md](docs/BRIEF.md).

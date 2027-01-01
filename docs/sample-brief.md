@@ -2,6 +2,7 @@
 > the synthetic signals fixture (placeholder names and amounts); every other section comes from the sample stacks.
 > The previous week's snapshot is a hand-written fixture (tests/fixtures/previous-week.json), so the changes section is illustrative.
 > ZETA's exposure is a synthetic trace holding (0.0042% of the portfolio, held only through index funds).
+> "How past signals did" uses made-up companies and returns (synthetic).
 > The single-stock cap breach is captured from the sample stack; the day it began is set by the test, so the days breached are illustrative.
 
 # PrismBrief · week to Sun Nov 29
@@ -45,6 +46,15 @@ Mostly price moves unless you traded; look-through weights move with prices. Ran
 - **Single-stock cap** (AAPL over the limit) · breached for 3 days
 
 5 of 6 rules in range.
+
+## How past signals did
+
+- **30 days after filing:** 14 signals from 11 companies · median +0.8 pp vs SPY · 64% beat it (9 of 14)
+  Each company counted once: median +0.3 pp vs SPY · 55% beat it (6 of 11)
+  Largest share: RBTX, 4 of 14 signals
+- **90 days after filing:** 9 signals from 8 companies · too few to compare
+
+Insider buys at every company on your watch list now or earlier, held or not, filed in the last 400 days. Price return from the first close after filing, without dividends. Signals in one company move together, so the company count says more than the signal count. Past results, not a prediction.
 
 ## Data health
 

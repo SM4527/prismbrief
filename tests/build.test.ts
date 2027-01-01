@@ -88,6 +88,31 @@ describe("buildFacts", () => {
     expect(facts.health.warnings).toContain("folioprism_drift returned an error; drift unavailable this week.");
   });
 
+  it("summarizes past signals, company by company", async () => {
+    const { facts } = await build([]);
+    expect(facts.pastSignals).toMatchObject({
+      state: "ok",
+      benchmark: "SPY",
+      horizons: [
+        { days: 30, signals: 14, companies: 11, largestCompany: { name: "RBTX", signals: 4 } },
+        { days: 90, signals: 9, companies: 8, bySignal: null },
+      ],
+    });
+  });
+
+  it.each(["error", "bad-shape"])("degrades only past signals on %s and flags it in Data health, without the error text", async (past) => {
+    const { facts } = await build(["--scenario", "signals", "--past", past]);
+    expect(facts.pastSignals).toEqual({ state: "unavailable" });
+    expect(facts.signals).toHaveLength(2);
+    expect(facts.health.warnings).toContain("Past signal returns unavailable this week.");
+  });
+
+  it("does not warn when returns are missing (older SignalPrism)", async () => {
+    const { facts } = await build(["--past", "old"]);
+    expect(facts.pastSignals).toEqual({ state: "unsupported" });
+    expect(facts.health.warnings.some((w) => w.includes("Past"))).toBe(false);
+  });
+
   it("does not warn when the drift tool is missing", async () => {
     const { facts } = await build(["--drift", "missing"]);
     expect(facts.drift).toBeNull();

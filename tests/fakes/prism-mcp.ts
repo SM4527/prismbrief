@@ -4,6 +4,7 @@
  * --scenario signals|round-trip|null-poll|app-unreachable|no-signalprism-status|bad-shape|tool-error (folioprism_summary isError)|recent-error (signalprism_recent isError),
  * --exposure ok (default)|bad-shape (exposure data in the wrong shape)|trace (ZETA is ranked beyond the top 50 at 0.0042%)
  *   |error-one (isError for ZETA only)|error (isError for every ticker),
+ * --past ok (default)|old (no returns field)|error|bad-shape: what signalprism_recent answers for the long look-back (watchedOnly false),
  * --drift ok (default)|breached|recovering|unknown|two|gone|error|missing|bad-shape.
  * The drift variants are derived from the captured breach (folioprism_drift.json): rule 12 is the single-stock cap.
  */
@@ -21,6 +22,7 @@ const { values } = parseArgs({
     scenario: { type: "string" },
     drift: { type: "string", default: "ok" },
     exposure: { type: "string", default: "ok" },
+    past: { type: "string", default: "ok" },
     config: { type: "string" },
   },
 });
@@ -55,12 +57,23 @@ serve("prism_status", () => {
 if (scenario !== "no-signalprism-status") {
   serve("signalprism_status", () => (scenario === "bad-shape" ? { reachable: "yes" } : load(pick("signalprism_status", "signalprism_status"))));
 }
-serve("signalprism_recent", () => {
+/** The long look-back for "How past signals did". */
+function pastSignals() {
+  if (values.past === "error") throw new Error("fake failure");
+  const past = load("synthetic_signalprism_recent.past_returns");
+  if (values.past === "bad-shape") past.signals[0].returns.horizons[0].excessPp = "high";
+  if (values.past === "old") for (const signal of past.signals) delete signal.returns;
+  return past;
+}
+
+serve("signalprism_recent", ({ watchedOnly }) => {
+  if (String(watchedOnly) === "false") return pastSignals();
   if (scenario === "recent-error") throw new Error("fake failure");
   return load(pick("signalprism_recent", "signalprism_recent"));
 }, {
   days: z.number().optional(),
   heldOnly: z.boolean().optional(),
+  watchedOnly: z.boolean().optional(),
 });
 serve("signalprism_clusters", () => load("signalprism_clusters"), { days: z.number().optional() });
 serve("folioprism_summary", () => {
