@@ -17,6 +17,7 @@ const NOTE = [
   "> the synthetic signals fixture (placeholder names and amounts); every other section comes from the sample stacks.",
   "> The previous week's snapshot is a hand-written fixture (tests/fixtures/previous-week.json), so the changes section is illustrative.",
   "> ZETA's exposure is a synthetic trace holding (0.0042% of the portfolio, held only through index funds).",
+  "> \"How past signals did\" uses made-up companies and returns (synthetic).",
   "> The single-stock cap breach is captured from the sample stack; the day it began is set by the test, so the days breached are illustrative.",
   "",
   "",

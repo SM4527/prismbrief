@@ -65,6 +65,34 @@ export const SignalsResult = z.object({
   signals: z.array(Signal),
 });
 
+/**
+ * The same tool read for past returns (prism-mcp 0.8.0+, SignalPrism 0.5.0+). Kept apart from `SignalsResult`, so a
+ * problem in `returns` never touches this week's signals. `returns` is null for a signal that is not eligible.
+ */
+export const PastSignalsResult = z.object({
+  truncated: z.boolean(),
+  signals: z.array(
+    z.object({
+      ticker: z.string().nullable(),
+      company: z.string().nullable(),
+      round_trip: z.boolean().optional(),
+      returns: z
+        .object({
+          benchmark: z.string(),
+          horizons: z.array(
+            z.object({
+              days: z.number().int(),
+              status: z.string(),
+              excessPp: z.string().regex(/^-?\d+(\.\d+)?$/).nullable(),
+            }),
+          ),
+        })
+        .nullable()
+        .optional(),
+    }),
+  ),
+});
+
 const Cluster = z.object({
   ticker: z.string().nullable(),
   company: z.string().nullable(),
@@ -179,6 +207,7 @@ export const DriftResult = z.object({
 
 export type DriftRule = z.infer<typeof DriftRule>;
 export type DriftResult = z.infer<typeof DriftResult>;
+export type PastSignalsResult = z.infer<typeof PastSignalsResult>;
 export type PrismStatus = z.infer<typeof PrismStatus>;
 export type SignalPrismStatus = z.infer<typeof SignalPrismStatus>;
 export type StockExposure = z.infer<typeof StockExposureResult>;

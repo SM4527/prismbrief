@@ -36,6 +36,9 @@ export function ppShown(previous: string, current: string): string {
   return pp(rounded(current).minus(rounded(previous)).toFixed());
 }
 
+/** "59%": a share of a count as a whole percent, half up. */
+export const pctWhole = (part: number, of: number): string => `${dec(part).times(100).div(of).toDecimalPlaces(0, Decimal.ROUND_HALF_UP).toFixed(0)}%`;
+
 const MILLION = new Decimal(1_000_000);
 const BILLION = new Decimal(1_000_000_000);
 

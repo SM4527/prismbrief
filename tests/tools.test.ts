@@ -37,6 +37,13 @@ describe("tool wrappers against the fake prism-mcp", () => {
     expect((await mcp.signalprismClusters(c, 30)).clusters[0]?.insider_count).toBe(3);
   });
 
+  it("asks for past signals of removed companies too, which the tool leaves out by default", async () => {
+    const calls: unknown[] = [];
+    const stub = { callTool: async (request: unknown) => (calls.push(request), { structuredContent: { truncated: false, signals: [] } }) };
+    await mcp.signalprismPastSignals(stub as unknown as Client, 400);
+    expect(calls).toEqual([{ name: "signalprism_recent", arguments: { days: 400, watchedOnly: false } }]);
+  });
+
   it("returns the held and the outside-top-50 exposure shapes", async () => {
     const c = await fake();
     expect((await mcp.folioprismStockExposure(c, "aapl")).found).toBe(true);

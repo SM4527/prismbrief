@@ -6,6 +6,8 @@ Build **PrismBrief**, a scheduled local CLI that starts **prism-mcp** over stdio
 
 **Drift alerts (v0.2.0):** the daily watchdog reads `folioprism_drift` (prism-mcp 0.4.0+, FolioPrism 1.4.0+) and pushes once on breach and once on recovery; the weekly brief has a "Your rules" section. Last-seen status is in `drift-status.json` in the state folder. PrismBrief never computes drift. Plan: `.notes/DRIFT_PLAN.md`.
 
+**Past signals (v0.3.0):** "How past signals did" summarizes the `returns` SignalPrism stores on each signal; PrismBrief never computes a return. Always show companies next to signals and the one-result-per-company line. No medians below 10 results.
+
 **v1 scope:** weekly brief, daily watchdog, Task Scheduler scripts. Macro (FRED), 8-K events, DocPrism and monthly briefs are v2. Don't build them unless asked.
 
 ## Privacy (mandatory)
@@ -23,7 +25,7 @@ The user runs PrismBrief against their personal FolioPrism and SignalPrism stack
 ## App rules
 
 - **Data access:** only through prism-mcp tools over stdio. Never call FolioPrism, SignalPrism or any other HTTP API directly, and never open the apps' database files.
-- **Contract:** read each tool's `structuredContent` through zod; never parse the plain-text part. A validation failure fails the run with a clear message; it never produces a guessed brief. The one exception: a validation failure or an isError result in `folioprism_stock_exposure` or `folioprism_drift` degrades only that section ("exposure unavailable this week", no "Your rules" data; for exposure, an isError result skips only that ticker) and is flagged in Data health with counts only, never the error text. Timeouts and a dead prism-mcp still fail the run.
+- **Contract:** read each tool's `structuredContent` through zod; never parse the plain-text part. A validation failure fails the run with a clear message; it never produces a guessed brief. The one exception: a validation failure or an isError result in `folioprism_stock_exposure`, `folioprism_drift` or the past-returns call of `signalprism_recent` (400 days; the 7-day call is core) degrades only that section ("exposure unavailable this week", no "Your rules" data; for exposure, an isError result skips only that ticker) and is flagged in Data health with counts only, never the error text. Timeouts and a dead prism-mcp still fail the run.
 - **Percent only:** at start-up call `prism_status` and exit with code 2 unless the detail level is `percent`. No dollar amounts of the user's portfolio or portfolio totals in briefs, snapshots, logs or pushes. Public insider amounts from SignalPrism (value_usd, total_value_usd) are allowed.
 - **Maths:** use `decimal.js` for every percentage and percentage-point difference; never JS `number`. Thresholds come from config as strings.
 - **Exposure join:** at most 20 `folioprism_stock_exposure` calls per run (highest-scored signals first); the rest show "exposure not looked up".

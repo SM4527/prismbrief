@@ -126,6 +126,32 @@ export interface DriftFacts {
   total: number;
 }
 
+export interface PastSummary {
+  /** Median of (stock return minus benchmark return), in percentage points. */
+  medianExcessPp: string;
+  /** How many beat the benchmark. */
+  beat: number;
+}
+
+/** Finished results at one horizon. A summary is null when there are too few results. */
+export interface PastHorizon {
+  days: number;
+  signals: number;
+  companies: number;
+  bySignal: PastSummary | null;
+  /** Each company counted once, by the median of its signals. */
+  byCompany: PastSummary | null;
+  /** The company with the most finished signals. */
+  largestCompany: { name: string; signals: number } | null;
+}
+
+export type PastSignals =
+  | { state: "ok"; benchmark: string; lookBackDays: number; truncated: boolean; horizons: PastHorizon[] }
+  /** prism-mcp or SignalPrism is too old to send returns. */
+  | { state: "unsupported" }
+  /** The tool returned an error or a shape PrismBrief does not understand. */
+  | { state: "unavailable" };
+
 export interface BriefFacts {
   generatedAt: string;
   date: string;
@@ -140,6 +166,8 @@ export interface BriefFacts {
   /** Signals SignalPrism flagged `round_trip`; left out of `signals`. */
   roundTripsExcluded: number;
   clusters: ClusterFact[] | null;
+  /** Null when SignalPrism did not answer. */
+  pastSignals: PastSignals | null;
   /** Null on a first run, when no earlier snapshot is comparable, or when FolioPrism did not answer. */
   comparison: Comparison | null;
   /** Why there is no comparison, when that is not simply a first run. */

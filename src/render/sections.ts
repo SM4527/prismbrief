@@ -1,7 +1,7 @@
-import type { BriefFacts, ClusterFact, Comparison, DriftRuleFact, Exposure, GapChange, RankChange, SignalFact } from "../facts/types.ts";
+import type { BriefFacts, ClusterFact, Comparison, DriftRuleFact, Exposure, GapChange, PastHorizon, PastSummary, RankChange, SignalFact } from "../facts/types.ts";
 import { dec } from "../facts/decimal.ts";
 import { isTrace } from "../facts/exposure.ts";
-import { dayLabel, escapeMd, etTime, pct, pct2, pp, ppShown, usd } from "./format.ts";
+import { dayLabel, escapeMd, etTime, pct, pct2, pctWhole, pp, ppShown, usd } from "./format.ts";
 
 export const DISCLAIMER = "A personal research tool, not investment advice.";
 const MOVERS_NOTE = "Mostly price moves unless you traded; look-through weights move with prices. Rank changes with no trades usually mean relative price moves.";
@@ -172,6 +172,45 @@ export function yourRules(facts: BriefFacts): string {
   if (drift.total === 0) return section(title, ["No rules set in FolioPrism."]);
   if (drift.inRange === drift.total) return section(title, ["All rules in range."]);
   return section(title, [...drift.breached.map(breachedRule), ...drift.unknown.map(unknownRule), "", `${drift.inRange} of ${drift.total} rules in range.`]);
+}
+
+const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
+/** Name the largest company when it supplies at least this percent of the finished signals. */
+const LARGE_SHARE_PCT = 25;
+
+const summaryText = ({ medianExcessPp, beat }: PastSummary, of: number, benchmark: string): string =>
+  `median ${pp(medianExcessPp)} vs ${benchmark} · ${pctWhole(beat, of)} beat it (${beat} of ${of})`;
+
+function pastHorizon(h: PastHorizon, benchmark: string): string {
+  const label = `- **${h.days} days after filing:**`;
+  if (h.signals === 0) return `${label} none finished yet`;
+  const head = `${label} ${count(h.signals, "signal", "signals")} from ${count(h.companies, "company", "companies")}`;
+  if (!h.bySignal) return `${head} · too few to compare`;
+  const { largestCompany: top } = h;
+  const isLarge = top !== null && h.companies > 1 && top.signals * 100 >= h.signals * LARGE_SHARE_PCT;
+  return [
+    `${head} · ${summaryText(h.bySignal, h.signals, benchmark)}`,
+    `  Each company counted once: ${h.byCompany ? summaryText(h.byCompany, h.companies, benchmark) : "too few companies to compare"}`,
+    ...(isLarge ? [`  Largest share: ${escapeMd(top.name)}, ${top.signals} of ${h.signals} signals`] : []),
+  ].join("\n");
+}
+
+export function pastSignals(facts: BriefFacts): string {
+  const title = "How past signals did";
+  const past = facts.pastSignals;
+  if (past === null) return section(title, ["SignalPrism did not answer."]);
+  if (past.state === "unsupported") return section(title, ["Past returns are not available (needs prism-mcp 0.8.0+ and SignalPrism 0.5.0+)."]);
+  if (past.state === "unavailable") return section(title, ["Past returns unavailable this week."]);
+  const truncated = past.truncated ? ["", "The signal list was truncated; the oldest signals are not counted."] : [];
+  if (past.horizons.every((h) => h.signals === 0)) return section(title, ["No signal has a finished return yet.", ...truncated]);
+  const benchmark = escapeMd(past.benchmark);
+  return section(title, [
+    ...past.horizons.map((h) => pastHorizon(h, benchmark)),
+    ...truncated,
+    "",
+    `Insider buys at every company on your watch list now or earlier, held or not, filed in the last ${past.lookBackDays} days. Price return from the first close after filing, without dividends. Signals in one company move together, so the company count says more than the signal count. Past results, not a prediction.`,
+  ]);
 }
 
 export function dataHealth(facts: BriefFacts): string {

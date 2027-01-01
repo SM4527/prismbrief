@@ -9,6 +9,7 @@ import {
   ClustersResult,
   DataQualityResult,
   DriftResult,
+  PastSignalsResult,
   PrismStatus,
   RegionsViewResult,
   SectorsViewResult,
@@ -106,5 +107,11 @@ export async function folioprismDrift(client: Client): Promise<DriftResult> {
 }
 export const signalprismRecent =(client: Client, days: number) =>
   call(client, "signalprism_recent", { days, heldOnly: true }, SignalsResult);
+/**
+ * Every signal in the window with its past returns, held or not. `watchedOnly: false` keeps companies since removed
+ * from the watch list, as SignalPrism's Score check does; the default drops them and their results.
+ */
+export const signalprismPastSignals = (client: Client, days: number) =>
+  call(client, "signalprism_recent", { days, watchedOnly: false }, PastSignalsResult);
 export const signalprismClusters = (client: Client, days: number) =>
   call(client, "signalprism_clusters", { days }, ClustersResult);

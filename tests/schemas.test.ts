@@ -6,6 +6,7 @@ import {
   ClustersResult,
   DataQualityResult,
   DriftResult,
+  PastSignalsResult,
   PrismStatus,
   RegionsViewResult,
   SectorsViewResult,
@@ -22,6 +23,7 @@ const DIR = path.join(REPO_ROOT, "tests", "fixtures", "mcp");
 const SCHEMAS = [
   ["prism_status", PrismStatus],
   ["signalprism_status", SignalPrismStatus],
+  ["signalprism_recent.past", PastSignalsResult],
   ["signalprism_recent", SignalsResult],
   ["signalprism_clusters", ClustersResult],
   ["folioprism_summary", SummaryResult],

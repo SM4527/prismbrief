@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+New section in the weekly brief, "How past signals did": how insider buys at the companies on your watch list (now or earlier) did against SPY, 30 and 90 days after filing. Needs prism-mcp 0.8.0+ and SignalPrism 0.5.0+; with older versions the section says so and the rest of the brief is unchanged.
+
+- Each horizon shows the finished signals and the number of companies behind them, the median excess return and the share that beat the benchmark. Fewer than 10 results show no median, as in SignalPrism's Score check.
+- A second line counts each company once, by the median of its signals, because signals in one company move together. A company that supplies 25% or more of the signals is named.
+- One more `signalprism_recent` call (400 days, held or not, including companies since removed from the watch list). An error or an unexpected shape in that call blanks only this section with a Data health warning. The push has no new text.
+
 ## 0.2.5
 
 An error from the exposure or drift tool now blanks only that section (Data health shows a warning, and the push says so) instead of failing the weekly brief. Core tools still fail the run.

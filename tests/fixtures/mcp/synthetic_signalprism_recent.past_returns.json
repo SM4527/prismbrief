@@ -1,0 +1,886 @@
+{
+  "as_of": "2026-11-29 13:00 ET",
+  "filters": {
+    "days": 400,
+    "min_score": 0,
+    "role": null,
+    "held_only": false,
+    "watched_only": true,
+    "include_plan": false,
+    "include_round_trips": false
+  },
+  "count": 16,
+  "truncated": false,
+  "signals": [
+    {
+      "ticker": "NEWC",
+      "company": "Newcomer Sample Inc (synthetic)",
+      "insiders": [
+        "Example Insider 15"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-11-23",
+      "filed_at": "2026-11-24",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-15",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-11-25",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "pending",
+            "reason": null,
+            "targetDate": "2026-12-25",
+            "priceDate": null,
+            "returnPct": null,
+            "benchmarkReturnPct": null,
+            "excessPp": null
+          },
+          {
+            "days": 90,
+            "status": "pending",
+            "reason": null,
+            "targetDate": "2027-02-23",
+            "priceDate": null,
+            "returnPct": null,
+            "benchmarkReturnPct": null,
+            "excessPp": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "RBTX",
+      "company": "Robotix Sample Corp (synthetic)",
+      "insiders": [
+        "Example Insider 1"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-10-19",
+      "filed_at": "2026-10-20",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-1",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-10-21",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-11-20",
+            "priceDate": "2026-11-20",
+            "returnPct": "2.9000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "1.9000"
+          },
+          {
+            "days": 90,
+            "status": "pending",
+            "reason": null,
+            "targetDate": "2027-01-19",
+            "priceDate": null,
+            "returnPct": null,
+            "benchmarkReturnPct": null,
+            "excessPp": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "FNDA",
+      "company": "Foundry Sample Inc (synthetic)",
+      "insiders": [
+        "Example Insider 5"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-10-12",
+      "filed_at": "2026-10-13",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-5",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-10-14",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-11-13",
+            "priceDate": "2026-11-13",
+            "returnPct": "-1.8000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-2.8000"
+          },
+          {
+            "days": 90,
+            "status": "pending",
+            "reason": null,
+            "targetDate": "2027-01-12",
+            "priceDate": null,
+            "returnPct": null,
+            "benchmarkReturnPct": null,
+            "excessPp": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "RBTX",
+      "company": "Robotix Sample Corp (synthetic)",
+      "insiders": [
+        "Example Insider 2"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-10-05",
+      "filed_at": "2026-10-06",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-2",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-10-07",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-11-06",
+            "priceDate": "2026-11-06",
+            "returnPct": "3.4000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "2.4000"
+          },
+          {
+            "days": 90,
+            "status": "pending",
+            "reason": null,
+            "targetDate": "2027-01-05",
+            "priceDate": null,
+            "returnPct": null,
+            "benchmarkReturnPct": null,
+            "excessPp": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "GRVL",
+      "company": "Gravel Sample Co (synthetic)",
+      "insiders": [
+        "Example Insider 6"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-09-30",
+      "filed_at": "2026-10-01",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-6",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-10-02",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-11-01",
+            "priceDate": "2026-11-01",
+            "returnPct": "1.9000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "0.9000"
+          },
+          {
+            "days": 90,
+            "status": "pending",
+            "reason": null,
+            "targetDate": "2026-12-31",
+            "priceDate": null,
+            "returnPct": null,
+            "benchmarkReturnPct": null,
+            "excessPp": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "HBRL",
+      "company": "Harbor Sample Ltd (synthetic)",
+      "insiders": [
+        "Example Insider 7"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-09-21",
+      "filed_at": "2026-09-22",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-7",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-09-23",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-10-23",
+            "priceDate": "2026-10-23",
+            "returnPct": "-0.1000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-1.1000"
+          },
+          {
+            "days": 90,
+            "status": "pending",
+            "reason": null,
+            "targetDate": "2026-12-22",
+            "priceDate": null,
+            "returnPct": null,
+            "benchmarkReturnPct": null,
+            "excessPp": null
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "KLNX",
+      "company": "Kiln Sample Inc (synthetic)",
+      "insiders": [
+        "Example Insider 8"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-08-24",
+      "filed_at": "2026-08-25",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-8",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-08-26",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-09-25",
+            "priceDate": "2026-09-25",
+            "returnPct": "5.7000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "4.7000"
+          },
+          {
+            "days": 90,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-11-24",
+            "priceDate": "2026-11-24",
+            "returnPct": "7.3000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "6.3000"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "RBTX",
+      "company": "Robotix Sample Corp (synthetic)",
+      "insiders": [
+        "Example Insider 3"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-08-17",
+      "filed_at": "2026-08-18",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-3",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-08-19",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-09-18",
+            "priceDate": "2026-09-18",
+            "returnPct": "4.1000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "3.1000"
+          },
+          {
+            "days": 90,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-11-17",
+            "priceDate": "2026-11-17",
+            "returnPct": "-3.2000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-4.2000"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "LMPR",
+      "company": "Lamplight Sample Corp (synthetic)",
+      "insiders": [
+        "Example Insider 9"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-08-10",
+      "filed_at": "2026-08-11",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-9",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-08-12",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-09-11",
+            "priceDate": "2026-09-11",
+            "returnPct": "-2.6000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-3.6000"
+          },
+          {
+            "days": 90,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-11-10",
+            "priceDate": "2026-11-10",
+            "returnPct": "-6.9000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-7.9000"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "MSSN",
+      "company": "Mission Sample Inc (synthetic)",
+      "insiders": [
+        "Example Insider 10"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-07-27",
+      "filed_at": "2026-07-28",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-10",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-07-29",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-08-28",
+            "priceDate": "2026-08-28",
+            "returnPct": "2.2000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "1.2000"
+          },
+          {
+            "days": 90,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-10-27",
+            "priceDate": "2026-10-27",
+            "returnPct": "3.2000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "2.2000"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "RBTX",
+      "company": "Robotix Sample Corp (synthetic)",
+      "insiders": [
+        "Example Insider 4"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-07-13",
+      "filed_at": "2026-07-14",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-4",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-07-15",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-08-14",
+            "priceDate": "2026-08-14",
+            "returnPct": "1.6000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "0.6000"
+          },
+          {
+            "days": 90,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-10-13",
+            "priceDate": "2026-10-13",
+            "returnPct": "-0.5000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-1.5000"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "ORCD",
+      "company": "Orchard Sample Co (synthetic)",
+      "insiders": [
+        "Example Insider 11"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-07-06",
+      "filed_at": "2026-07-07",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-11",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-07-08",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-08-07",
+            "priceDate": "2026-08-07",
+            "returnPct": "0.6000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-0.4000"
+          },
+          {
+            "days": 90,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-10-06",
+            "priceDate": "2026-10-06",
+            "returnPct": "-1.6000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-2.6000"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "PLMB",
+      "company": "Plumb Sample Corp (synthetic)",
+      "insiders": [
+        "Example Insider 12"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-06-15",
+      "filed_at": "2026-06-16",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-12",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-06-17",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-07-17",
+            "priceDate": "2026-07-17",
+            "returnPct": "3.0000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "2.0000"
+          },
+          {
+            "days": 90,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-09-15",
+            "priceDate": "2026-09-15",
+            "returnPct": "0.2000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-0.8000"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "QRRY",
+      "company": "Quarry Sample Inc (synthetic)",
+      "insiders": [
+        "Example Insider 13"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-06-01",
+      "filed_at": "2026-06-02",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-13",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-06-03",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-07-03",
+            "priceDate": "2026-07-03",
+            "returnPct": "1.3000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "0.3000"
+          },
+          {
+            "days": 90,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-09-01",
+            "priceDate": "2026-09-01",
+            "returnPct": "2.1000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "1.1000"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "TNRY",
+      "company": "Tannery Sample Co (synthetic)",
+      "insiders": [
+        "Example Insider 14"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-05-18",
+      "filed_at": "2026-05-19",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-14",
+      "returns": {
+        "basis": "price",
+        "benchmark": "SPY",
+        "baseDate": "2026-05-20",
+        "horizons": [
+          {
+            "days": 30,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-06-19",
+            "priceDate": "2026-06-19",
+            "returnPct": "-0.7000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-1.7000"
+          },
+          {
+            "days": 90,
+            "status": "ok",
+            "reason": null,
+            "targetDate": "2026-08-18",
+            "priceDate": "2026-08-18",
+            "returnPct": "-4.0000",
+            "benchmarkReturnPct": "1.0000",
+            "excessPp": "-5.0000"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "SPNF",
+      "company": "Spinoff Sample Inc (synthetic)",
+      "insiders": [
+        "Example Insider 16"
+      ],
+      "role": "DIRECTOR",
+      "title_raw": null,
+      "shares": "1000",
+      "value_usd": "50000",
+      "avg_price": "50",
+      "pct_increase": "5",
+      "new_position": false,
+      "txn_date": "2026-05-04",
+      "filed_at": "2026-05-05",
+      "form_type": "4",
+      "score": 3,
+      "score_parts": [
+        {
+          "label": "Director",
+          "points": 1
+        }
+      ],
+      "badges": [],
+      "round_trip": false,
+      "held_via": null,
+      "rule_match": false,
+      "sec_url": "https://www.sec.gov/Archives/example-past-15",
+      "returns": null
+    }
+  ]
+}
